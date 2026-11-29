@@ -1,23 +1,45 @@
 # Imagen de build - SDK de .NET 10.0
+# TODO (R-03): fijar imagen base por digest (sha256:...) antes de publicar en produccion.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
+
+# Cache de restore: copia solo el csproj primero para aprovechar capas.
 COPY ["Otium.csproj", "./"]
 RUN dotnet restore "Otium.csproj" --disable-parallel
+
 COPY . .
 RUN dotnet publish "Otium.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # Imagen de runtime - ASP.NET Core 10.0
+# TODO (R-03): fijar imagen base por digest (sha256:...) antes de publicar en produccion.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
+
+# Usuario no root para ejecutar la aplicacion.
+RUN groupadd -r app && useradd -r -g app -d /app -s /sbin/nologin app
+
 COPY --from=build /app/publish .
+
+# Directorio unificado de datos (libros, claves de Data Protection, base de datos).
+# Permisos restrictivos: solo el usuario app puede leer/escribir.
+RUN mkdir -p /data && chown -R app:app /data && chmod 750 /data
+
+USER app
 
 ENV DOTNET_GCServer=0
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 ENV DOTNET_EnableDiagnostics=0
 ENV PORT=8080
 
-RUN mkdir -p /var/data /var/data/keys && chmod 777 /var/data /var/data/keys
-
 EXPOSE 8080
+
+# Healthcheck funcional: curl no esta en la imagen aspnet por defecto, se instala
+# minimamente (sin recomendaciones) para poder sondear /health desde el contenedor.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=40s \
+    CMD curl -f http://localhost:8080/health || exit 1
 
 ENTRYPOINT ["dotnet", "Otium.dll"]

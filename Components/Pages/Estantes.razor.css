@@ -608,15 +608,14 @@ textarea {
     max-height: 480px;
     padding: 14px 16px;
     font-size: 1rem;
-    line-height: 1.8;
+    line-height: 28px;
     resize: vertical;
-    background-image: repeating-linear-gradient(
-        to bottom,
-        var(--crema) 0,
-        var(--crema) calc(1.8em - 1px),
-        var(--linea) calc(1.8em - 1px),
-        var(--linea) 1.8em
-    );
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    background-image: linear-gradient(to bottom, transparent 27px, var(--linea) 27px);
+    background-size: 100% 28px;
+    background-position: 0 14px;
+    background-color: var(--crema);
     background-attachment: local;
 }
 
@@ -666,24 +665,12 @@ textarea {
     white-space: pre-wrap;
 }
 
-.bloc-notas {
-    overflow-wrap: anywhere;
-    word-break: break-word;
-}
-
 /* ---------- Lineas de bloc de notas, bien alineadas con el texto ---------- */
-.bloc-notas,
 .entrada-resumen.papel-rayado {
     line-height: 28px;
     background-image: linear-gradient(to bottom, transparent 27px, var(--linea) 27px);
     background-size: 100% 28px;
     background-attachment: local;
-}
-
-.bloc-notas {
-    padding: 14px 16px;
-    background-position: 0 14px;
-    background-color: var(--crema);
 }
 
 .entrada-resumen.papel-rayado {

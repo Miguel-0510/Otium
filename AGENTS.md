@@ -314,10 +314,11 @@ Sitio__UrlPublica=https://otium.example.com
 ## 7. Convenciones para agentes
 
 - Trabajar en `C:\Proyectos\Otium`, no en `C:\Otium`.
-- **Marca:** el nombre comercial está **en evaluación** (`ROADMAP.md`, Fase −1; evidencia y lista
-  corta en `DOCS/marca.md`). La candidata principal es **Elicona**, pero **no hay decisión**: no
-  crear dominios, correos, handles, textos visibles ni configuración nueva con ninguna candidata
-  hasta que R-90 cierre el nombre. Hasta R-93, la carpeta y los ensamblados siguen siendo `Otium`.
+- **Marca:** el nombre seleccionado para clearance formal es **Olvium** (`ROADMAP.md`, Fase −1;
+  evidencia en `DOCS/marca.md`, §3.10). `Elicona` deja de ser candidata principal. La decisión no
+  está cerrada hasta que R-90 confirme ausencia de conflicto de marca: no crear dominios, correos,
+  handles, textos visibles ni configuración nueva con ninguna candidata hasta que R-90 cierre el
+  nombre. Hasta R-93, la carpeta y los ensamblados siguen siendo `Otium`.
 - Mantener la UI y los mensajes de dominio en español. Si se toca una pantalla heredada en inglés, traducirla de forma consistente.
 - Mantener `Nullable` habilitado y evitar introducir `!` innecesarios.
 - Usar `async`/`await`; no usar `.Result`, `.Wait()` ni `async void`.

@@ -7,11 +7,17 @@ services:
       - "8080:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      # Dentro de contenedor Docker, '+' es aceptable: el contenedor es el limite de confianza
+      # y Caddy (otro servicio de esta red) se conecta por la IP interna de Docker, no por loopback.
+      # En despliegue directo sin Docker (VPS), usar http://127.0.0.1:5000.
       - ASPNETCORE_URLS=http://+:8080
       - ConnectionStrings__DefaultConnection=Data Source=/data/app.db
       - DataProtection__KeysPath=/data/keys
+      - Seguridad__PermitirHttp=false
+      - Sitio__UrlPublica=https://localhost
     volumes:
       - otium_data:/data
+    restart: unless-stopped
     deploy:
       resources:
         limits:

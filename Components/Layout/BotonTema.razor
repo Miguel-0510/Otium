@@ -28,10 +28,12 @@
 
 @code {
     private bool esOscuro;
+    private EventHandler<Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs>? _controladorNavegacion;
 
     protected override void OnInitialized()
     {
-        Nav.LocationChanged += AlCambiarDePagina;
+        _controladorNavegacion = (_, _) => { _ = AlCambiarDePaginaAsync(); };
+        Nav.LocationChanged += _controladorNavegacion;
     }
 
     protected override async Task OnAfterRenderAsync(bool primeraVez)
@@ -42,7 +44,7 @@
         }
     }
 
-    private async void AlCambiarDePagina(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    private async Task AlCambiarDePaginaAsync()
     {
         try
         {
@@ -83,6 +85,9 @@
 
     public void Dispose()
     {
-        Nav.LocationChanged -= AlCambiarDePagina;
+        if (_controladorNavegacion is not null)
+        {
+            Nav.LocationChanged -= _controladorNavegacion;
+        }
     }
 }
