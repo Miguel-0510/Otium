@@ -15,6 +15,12 @@ RUN dotnet publish "Otium.csproj" -c Release -o /app/publish /p:UseAppHost=false
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
+# Healthcheck funcional: curl no esta en la imagen aspnet por defecto. Se instala
+# antes de cambiar de usuario porque apt-get requiere root.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 # Usuario no root para ejecutar la aplicacion.
 RUN groupadd -r app && useradd -r -g app -d /app -s /sbin/nologin app
 
@@ -32,12 +38,6 @@ ENV DOTNET_EnableDiagnostics=0
 ENV PORT=8080
 
 EXPOSE 8080
-
-# Healthcheck funcional: curl no esta en la imagen aspnet por defecto, se instala
-# minimamente (sin recomendaciones) para poder sondear /health desde el contenedor.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
 
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=40s \
     CMD curl -f http://localhost:8080/health || exit 1
