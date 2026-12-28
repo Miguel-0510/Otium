@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Configuration;
-using Otium.Services.Extensions;
+using Otium.Data;
 using System.Data.Common;
 
 namespace Otium.Tests;

@@ -1,7 +1,7 @@
 # Despliegue y operación
 
 - **Estado:** mixto. La sección 2 describe lo que corre hoy; el resto es el objetivo (Fases 0 y 4).
-- **Última revisión:** 2026-11-15
+- **Última revisión:** 2026-12-19
 - **Tareas:** R-02 a R-08, R-50 en [`../ROADMAP.md`](../ROADMAP.md)
 
 ---
@@ -36,7 +36,7 @@ Internet ─► Caddy :80/:443 (TLS, HTTP/2, Range, WebSocket)
 |---|---|
 | Local | `dotnet run`; SQLite en `Data/app.db`; `https://localhost:7111` |
 | Tailscale | HTTP en la interfaz privada; `Seguridad__PermitirHttp=true` si corre en `Production` |
-| Render | `Production`; PostgreSQL; esquema por `EnsureCreatedAsync`; claves en tabla `DataProtectionKeys` |
+| Render | `Production`; PostgreSQL; esquema por migraciones Npgsql; claves en tabla `DataProtectionKeys` |
 | VPS Oracle (legado) | `Production`; Kestrel en loopback; Caddy/Nginx delante; pendiente de verificar |
 
 > El despliegue en Render y el VPS Oracle son **transitorios**. La migración a Hetzner es R-04 y
@@ -87,7 +87,50 @@ Sentry__Dsn=<opcional>
 - Antes de migrar en producción: `pg_dump` + verificación de que el respaldo se puede restaurar.
 - Cambios destructivos (renombrar/eliminar columnas) van en dos despliegues: primero compatibles,
   luego limpieza.
-- El esquema se versiona con migraciones Npgsql propias (R-01), no con `EnsureCreated`.
+- El esquema se versiona con migraciones Npgsql propias en `Otium.Data.Migrations.PostgreSql`
+  (R-01 completado), no con `EnsureCreated`.
+- Para añadir una migración de PostgreSQL:
+
+```bash
+dotnet ef migrations add <Nombre> \
+  --project Otium.Data.Migrations.PostgreSql \
+  --startup-project Otium.Data.Migrations.PostgreSql \
+  --output-dir Migrations
+```
+
+- Las migraciones de SQLite siguen en `Data/Migrations` (ensamblado web) y se usan en local.
+  `AddBaseDeDatos` selecciona el ensamblado según el proveedor; `BaseDatosInicializador` aplica
+  `MigrateAsync` en ambos casos al arrancar.
+
+### Baseline de una base PostgreSQL existente (Render)
+
+Si la base se creó con `EnsureCreatedAsync`, no tiene `__EFMigrationsHistory` ni las migraciones
+aplicadas. Hay dos procedimientos:
+
+1. **Base nueva (recomendado, sin ventana de mantenimiento):**
+   - Aplicar las migraciones a una base vacía:
+     ```bash
+     dotnet ef database update \
+       --project Otium.Data.Migrations.PostgreSql \
+       --startup-project Otium.Data.Migrations.PostgreSql \
+       --connection "<cadena_ado_net>"
+     ```
+   - Exportar los datos de la base antigua con `pg_dump --data-only --schema=public` y
+     restaurarlos en la nueva (`psql ... < datos.sql`), sin tocar `__EFMigrationsHistory`.
+   - Apuntar la aplicación a la base nueva y verificar login y datos.
+2. **Base existente (corte breve):** verificar que el esquema coincide con la migración inicial
+   (`dotnet ef migrations script` y comparación con `pg_dump --schema-only`) y registrar la
+   migración en el historial:
+   ```sql
+   CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+       "MigrationId" character varying(150) NOT NULL,
+       "ProductVersion" character varying(32) NOT NULL,
+       CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY ("MigrationId")
+   );
+   INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+   VALUES ('20261219195302_InicialPostgreSql', '10.0.16');
+   ```
+   Hacer respaldo con `pg_dump` antes de cualquiera de los dos procedimientos.
 
 ## 6. CI/CD
 

@@ -2,7 +2,7 @@ using System.Data.Common;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
 
-namespace Otium.Services.Extensions;
+namespace Otium.Data;
 
 public enum ProveedorBaseDatos
 {

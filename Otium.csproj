@@ -21,13 +21,29 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="10.0.14" />
-    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.14" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.14" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.14" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.14" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <Compile Remove="Otium.Data\**" />
+    <Content Remove="Otium.Data\**" />
+    <EmbeddedResource Remove="Otium.Data\**" />
+    <None Remove="Otium.Data\**" />
+    <Compile Remove="Otium.Data.Migrations.PostgreSql\**" />
+    <Content Remove="Otium.Data.Migrations.PostgreSql\**" />
+    <EmbeddedResource Remove="Otium.Data.Migrations.PostgreSql\**" />
+    <None Remove="Otium.Data.Migrations.PostgreSql\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="Otium.Data\Otium.Data.csproj" />
+    <ProjectReference Include="Otium.Data.Migrations.PostgreSql\Otium.Data.Migrations.PostgreSql.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageReference Include="Sentry.AspNetCore" Version="4.8.0" />
   </ItemGroup>
 

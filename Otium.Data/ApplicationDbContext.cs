@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Otium.Models;
 
 namespace Otium.Data;
@@ -14,6 +15,11 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<PalabraGlosario> PalabrasGlosario => Set<PalabraGlosario>();
     public DbSet<Bloqueo> Bloqueos => Set<Bloqueo>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        optionsBuilder.ReplaceService<IModelCacheKeyFactory, ModelCacheKeyFactoryPorProveedor>();
+    }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

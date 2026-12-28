@@ -3,4 +3,6 @@
     <Project Path="tests/Otium.Tests/Otium.Tests.csproj" />
   </Folder>
   <Project Path="Otium.csproj" />
+  <Project Path="Otium.Data/Otium.Data.csproj" />
+  <Project Path="Otium.Data.Migrations.PostgreSql/Otium.Data.Migrations.PostgreSql.csproj" />
 </Solution>
