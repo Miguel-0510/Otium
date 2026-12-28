@@ -118,9 +118,9 @@ aplicadas. Hay dos procedimientos:
    - Exportar los datos de la base antigua con `pg_dump --data-only --schema=public` y
      restaurarlos en la nueva (`psql ... < datos.sql`), sin tocar `__EFMigrationsHistory`.
    - Apuntar la aplicación a la base nueva y verificar login y datos.
-2. **Base existente (corte breve):** verificar que el esquema coincide con la migración inicial
-   (`dotnet ef migrations script` y comparación con `pg_dump --schema-only`) y registrar la
-   migración en el historial:
+2. **Base existente (corte breve):** verificar que el esquema coincide con el modelo actual
+   (`dotnet ef migrations script` y comparación con `pg_dump --schema-only`). Crear el historial
+   y registrar la migración inicial:
    ```sql
    CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
        "MigrationId" character varying(150) NOT NULL,
@@ -129,6 +129,14 @@ aplicadas. Hay dos procedimientos:
    );
    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
    VALUES ('20261219195302_InicialPostgreSql', '10.0.16');
+   ```
+   Si la base ya tiene la tabla `AspNetUserPasskeys` y las columnas de Identity v3
+   (creadas por `EnsureCreatedAsync`), registrar también `20261228023500_IdentityVersion3`
+   para evitar que `MigrateAsync` intente crear una tabla existente. Si no las tiene, dejar
+   que `MigrateAsync` aplique esa migración automáticamente:
+   ```sql
+   INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+   VALUES ('20261228023500_IdentityVersion3', '10.0.16');
    ```
    Además, una base creada con `EnsureCreatedAsync` no tenía el índice único que usa
    `EntradaLecturaService`; si no existe, crearlo (limpiando antes posibles duplicados):

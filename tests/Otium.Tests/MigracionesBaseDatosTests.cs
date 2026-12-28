@@ -28,9 +28,11 @@ public sealed class MigracionesBaseDatosTests
 
         var script = db.GetService<IMigrator>().GenerateScript();
         Assert.Contains("CREATE TABLE \"AspNetUsers\"", script);
+        Assert.Contains("CREATE TABLE \"AspNetUserPasskeys\"", script);
         Assert.Contains(
             "CREATE UNIQUE INDEX \"IX_EntradasLectura_LibroId_Numero\" ON \"EntradasLectura\" (\"LibroId\", \"Numero\")",
             script);
+        Assert.False(db.Database.HasPendingModelChanges());
     }
 
     [Fact]
@@ -46,6 +48,7 @@ public sealed class MigracionesBaseDatosTests
         var migraciones = db.Database.GetMigrations().ToList();
         Assert.Contains(migraciones, m => m.Contains("AgregarLibros", StringComparison.Ordinal));
         Assert.DoesNotContain(migraciones, m => m.EndsWith("_InicialPostgreSql", StringComparison.Ordinal));
+        Assert.False(db.Database.HasPendingModelChanges());
     }
 
     private static ServiceProvider CrearProveedor(string cadenaConexion)
@@ -56,6 +59,8 @@ public sealed class MigracionesBaseDatosTests
         servicios.AddBaseDeDatos(cadenaConexion, configuracion);
         servicios.AddIdentityCore<ApplicationUser>(options =>
             {
+                // Debe coincidir con Program.cs: IdentityDbContext deriva el modelo
+                // de esta opción, que también afecta a las migraciones.
                 options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
             })
             .AddEntityFrameworkStores<ApplicationDbContext>();
