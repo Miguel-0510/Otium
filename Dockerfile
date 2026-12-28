@@ -3,8 +3,10 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Cache de restore: copia solo el csproj primero para aprovechar capas.
+# Cache de restore: copia los csproj primero para aprovechar capas.
 COPY ["Otium.csproj", "./"]
+COPY ["Otium.Data/Otium.Data.csproj", "Otium.Data/"]
+COPY ["Otium.Data.Migrations.PostgreSql/Otium.Data.Migrations.PostgreSql.csproj", "Otium.Data.Migrations.PostgreSql/"]
 RUN dotnet restore "Otium.csproj" --disable-parallel
 
 COPY . .
@@ -40,6 +42,6 @@ ENV PORT=8080
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=40s \
-    CMD curl -f http://localhost:8080/health || exit 1
+    CMD curl -f "http://localhost:${PORT:-8080}/health" || exit 1
 
 ENTRYPOINT ["dotnet", "Otium.dll"]

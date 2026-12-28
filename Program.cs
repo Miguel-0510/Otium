@@ -48,6 +48,18 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     var proxies = builder.Configuration.GetSection("Proxy:KnownProxies").Get<string[]>() ?? [];
     if (proxies.Length == 0)
     {
+        var enRender = string.Equals(
+            Environment.GetEnvironmentVariable("RENDER"),
+            "true",
+            StringComparison.OrdinalIgnoreCase);
+        var forwardedHabilitado = builder.Configuration.GetValue("ASPNETCORE_FORWARDEDHEADERS_ENABLED", false);
+
+        if (enRender || forwardedHabilitado)
+        {
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+        }
+
         return;
     }
 
@@ -77,9 +89,17 @@ builder.Services.Configure<CookieAuthenticationOptions>(IdentityConstants.Extern
 builder.Services.Configure<CookieAuthenticationOptions>(IdentityConstants.TwoFactorUserIdScheme, ConfigurarCookie);
 builder.Services.Configure<CookieAuthenticationOptions>(IdentityConstants.TwoFactorRememberMeScheme, ConfigurarCookie);
 
+const string cadenaSqlitePorDefecto = "DataSource=Data/app.db;Cache=Shared";
+var cadenaConfigurada = builder.Configuration.GetConnectionString("DefaultConnection");
+var databaseUrl = builder.Configuration["DATABASE_URL"];
+var cadenaConexion = !string.IsNullOrWhiteSpace(databaseUrl)
+    && (string.IsNullOrWhiteSpace(cadenaConfigurada)
+        || string.Equals(cadenaConfigurada.Trim(), cadenaSqlitePorDefecto, StringComparison.OrdinalIgnoreCase))
+    ? databaseUrl
+    : cadenaConfigurada;
+
 var proveedorBaseDatos = builder.Services.AddBaseDeDatos(
-    builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? builder.Configuration["DATABASE_URL"]
+    cadenaConexion
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found."),
     builder.Configuration);
 
@@ -392,6 +412,12 @@ using (var ambito = app.Services.CreateScope())
 
 app.UseForwardedHeaders();
 
+app.Logger.LogInformation(
+    "Iniciando base de datos con proveedor {Proveedor} (puerto {Puerto}, entorno {Entorno}).",
+    proveedorBaseDatos,
+    puerto,
+    app.Environment.EnvironmentName);
+
 await BaseDatosInicializador.InicializarAsync(app.Services, proveedorBaseDatos, app.Logger);
 
 if (proteccionDatosEnBaseDatos)
@@ -432,7 +458,9 @@ app.Use(async (context, next) =>
 
 if (exigirHttps)
 {
-    app.UseHttpsRedirection();
+    app.UseWhen(
+        context => !context.Request.Path.StartsWithSegments("/health"),
+        rama => rama.UseHttpsRedirection());
 }
 
 app.UseRateLimiter();
