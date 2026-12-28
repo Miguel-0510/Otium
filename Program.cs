@@ -89,19 +89,12 @@ builder.Services.Configure<CookieAuthenticationOptions>(IdentityConstants.Extern
 builder.Services.Configure<CookieAuthenticationOptions>(IdentityConstants.TwoFactorUserIdScheme, ConfigurarCookie);
 builder.Services.Configure<CookieAuthenticationOptions>(IdentityConstants.TwoFactorRememberMeScheme, ConfigurarCookie);
 
-const string cadenaSqlitePorDefecto = "DataSource=Data/app.db;Cache=Shared";
-var cadenaConfigurada = builder.Configuration.GetConnectionString("DefaultConnection");
-var databaseUrl = builder.Configuration["DATABASE_URL"];
-var cadenaConexion = !string.IsNullOrWhiteSpace(databaseUrl)
-    && (string.IsNullOrWhiteSpace(cadenaConfigurada)
-        || string.Equals(cadenaConfigurada.Trim(), cadenaSqlitePorDefecto, StringComparison.OrdinalIgnoreCase))
-    ? databaseUrl
-    : cadenaConfigurada;
-
-var proveedorBaseDatos = builder.Services.AddBaseDeDatos(
-    cadenaConexion
-    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found."),
+var cadenaConexion = ConfiguracionBaseDatos.ResolverCadena(
+    builder.Configuration.GetConnectionString("DefaultConnection"),
+    builder.Configuration["DATABASE_URL"],
     builder.Configuration);
+
+var proveedorBaseDatos = builder.Services.AddBaseDeDatos(cadenaConexion, builder.Configuration);
 
 if (builder.Environment.IsDevelopment())
 {

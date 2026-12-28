@@ -36,6 +36,38 @@ public sealed record ConfiguracionBaseDatos(ProveedorBaseDatos Proveedor, string
             : new ConfiguracionBaseDatos(proveedor, cadena);
     }
 
+    /// <summary>
+    /// Elige la conexión efectiva entre <c>ConnectionStrings:DefaultConnection</c> y
+    /// <c>DATABASE_URL</c>. En Render, la base de datos enlazada expone <c>DATABASE_URL</c>,
+    /// pero <c>appsettings.json</c> siempre define un SQLite local por defecto; sin esta
+    /// prioridad, la URL de PostgreSQL se ignoraba y el arranque fallaba al intentar abrir
+    /// <c>Data/app.db</c> en el contenedor.
+    /// </summary>
+    public static string ResolverCadena(
+        string? cadenaConfigurada,
+        string? databaseUrl,
+        IConfiguration configuracion)
+    {
+        var proveedorExplicito = configuracion["Database:Provider"]?.Trim();
+        var configuradaEsSqlite = string.IsNullOrWhiteSpace(cadenaConfigurada)
+            || DetectarProveedor(cadenaConfigurada, configuracion) == ProveedorBaseDatos.Sqlite;
+
+        if (!string.IsNullOrWhiteSpace(databaseUrl)
+            && configuradaEsSqlite
+            && !string.Equals(proveedorExplicito, "sqlite", StringComparison.OrdinalIgnoreCase))
+        {
+            return databaseUrl.Trim();
+        }
+
+        if (string.IsNullOrWhiteSpace(cadenaConfigurada))
+        {
+            throw new InvalidOperationException(
+                "No hay cadena de conexión configurada. Define ConnectionStrings__DefaultConnection o DATABASE_URL.");
+        }
+
+        return cadenaConfigurada;
+    }
+
     public static ProveedorBaseDatos DetectarProveedor(string cadenaConexion, IConfiguration configuracion)
     {
         var explicito = configuracion["Database:Provider"];

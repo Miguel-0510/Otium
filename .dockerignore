@@ -1,7 +1,9 @@
-bin/
-obj/
+**/bin/
+**/obj/
 .git/
 .vs/
 .github/
+tests/
 Data/app.db*
+appsettings.Development.json
 *.user

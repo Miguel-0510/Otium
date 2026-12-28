@@ -132,4 +132,54 @@ public sealed class ConfiguracionBaseDatosTests
                 "postgresql://usuario:clave@host:5432",
                 SinConfiguracion()));
     }
+
+    [Fact]
+    public void Resuelve_database_url_cuando_la_conexion_configurada_es_sqlite_por_defecto()
+    {
+        var cadena = ConfiguracionBaseDatos.ResolverCadena(
+            "DataSource=Data/app.db;Cache=Shared",
+            "postgresql://usuario:clave@host:5432/otium",
+            SinConfiguracion());
+
+        Assert.Equal("postgresql://usuario:clave@host:5432/otium", cadena);
+    }
+
+    [Fact]
+    public void Respeta_una_conexion_postgres_explicita_sobre_database_url()
+    {
+        const string cadenaPostgres =
+            "Host=db.interno;Database=otium;Username=otium;Password=clave";
+
+        var cadena = ConfiguracionBaseDatos.ResolverCadena(
+            cadenaPostgres,
+            "postgresql://usuario:clave@otro-host:5432/otium",
+            SinConfiguracion());
+
+        Assert.Equal(cadenaPostgres, cadena);
+    }
+
+    [Fact]
+    public void Respeta_database_provider_sqlite_explicito()
+    {
+        var configuracion = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Database:Provider"] = "Sqlite"
+            })
+            .Build();
+
+        var cadena = ConfiguracionBaseDatos.ResolverCadena(
+            "DataSource=Data/app.db;Cache=Shared",
+            "postgresql://usuario:clave@host:5432/otium",
+            configuracion);
+
+        Assert.Equal("DataSource=Data/app.db;Cache=Shared", cadena);
+    }
+
+    [Fact]
+    public void Falla_si_no_hay_ninguna_cadena_de_conexion()
+    {
+        Assert.Throws<InvalidOperationException>(
+            () => ConfiguracionBaseDatos.ResolverCadena(null, null, SinConfiguracion()));
+    }
 }

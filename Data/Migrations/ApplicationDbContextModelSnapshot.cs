@@ -354,6 +354,9 @@ namespace Otium.Migrations
 
                     b.HasIndex("LibroId");
 
+                    b.HasIndex("LibroId", "Numero")
+                        .IsUnique();
+
                     b.ToTable("EntradasLectura");
                 });
 

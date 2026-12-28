@@ -349,6 +349,9 @@ namespace Otium.Data.Migrations.PostgreSql.Migrations
 
                     b.HasIndex("LibroId");
 
+                    b.HasIndex("LibroId", "Numero")
+                        .IsUnique();
+
                     b.ToTable("EntradasLectura");
                 });
 

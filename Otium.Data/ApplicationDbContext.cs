@@ -57,6 +57,13 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .HasForeignKey(e => e.LibroId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        builder.Entity<EntradaLectura>()
+            .HasIndex(e => e.LibroId);
+
+        builder.Entity<EntradaLectura>()
+            .HasIndex(e => new { e.LibroId, e.Numero })
+            .IsUnique();
+
         builder.Entity<Bloqueo>()
             .HasOne<ApplicationUser>()
             .WithMany()

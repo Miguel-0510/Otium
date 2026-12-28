@@ -130,6 +130,14 @@ aplicadas. Hay dos procedimientos:
    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
    VALUES ('20261219195302_InicialPostgreSql', '10.0.16');
    ```
+   Además, una base creada con `EnsureCreatedAsync` no tenía el índice único que usa
+   `EntradaLecturaService`; si no existe, crearlo (limpiando antes posibles duplicados):
+   ```sql
+   CREATE UNIQUE INDEX IF NOT EXISTS "IX_EntradasLectura_LibroId_Numero"
+   ON "EntradasLectura" ("LibroId", "Numero");
+   ```
+   `EnsureCreatedAsync` tampoco actualiza un esquema ya existente: si la base es antigua y le
+   faltan tablas o columnas del modelo actual, usar el procedimiento 1 (base nueva + datos).
    Hacer respaldo con `pg_dump` antes de cualquiera de los dos procedimientos.
 
 ## 6. CI/CD

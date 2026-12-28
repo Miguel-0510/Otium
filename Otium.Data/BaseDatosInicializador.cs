@@ -34,7 +34,7 @@ public static class BaseDatosInicializador
                     proveedor);
                 return;
             }
-            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.DuplicateTable)
+            catch (Exception ex) when (ContienePostgres(ex, PostgresErrorCodes.DuplicateTable, PostgresErrorCodes.DuplicateObject))
             {
                 logger.LogError(
                     ex,
@@ -42,7 +42,15 @@ public static class BaseDatosInicializador
                     "Aplica el procedimiento de baseline descrito en DOCS/despliegue.md §5 antes de arrancar.");
                 throw;
             }
-            catch (Exception ex) when (intento < IntentosMaximos && !EsErrorPermanente(ex))
+            catch (Exception ex) when (EsErrorPermanente(ex))
+            {
+                logger.LogError(
+                    ex,
+                    "No se pudo preparar la base de datos {Proveedor} por un error permanente de configuración o esquema.",
+                    proveedor);
+                throw;
+            }
+            catch (Exception ex) when (intento < IntentosMaximos)
             {
                 var espera = TimeSpan.FromSeconds(Math.Pow(2, intento));
                 logger.LogWarning(
@@ -55,18 +63,33 @@ public static class BaseDatosInicializador
 
                 await Task.Delay(espera, cancellationToken);
             }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex,
+                    "No se pudo preparar la base de datos {Proveedor} tras {Total} intentos.",
+                    proveedor,
+                    IntentosMaximos);
+                throw;
+            }
         }
     }
 
     private static bool EsErrorPermanente(Exception ex)
     {
+        return ContienePostgres(
+            ex,
+            PostgresErrorCodes.DuplicateTable,
+            PostgresErrorCodes.DuplicateObject,
+            PostgresErrorCodes.InvalidPassword,
+            PostgresErrorCodes.InvalidCatalogName);
+    }
+
+    private static bool ContienePostgres(Exception ex, params string[] codigos)
+    {
         for (var actual = ex; actual is not null; actual = actual.InnerException)
         {
-            if (actual is PostgresException pg && pg.SqlState is
-                PostgresErrorCodes.DuplicateTable
-                or PostgresErrorCodes.DuplicateObject
-                or PostgresErrorCodes.InvalidPassword
-                or PostgresErrorCodes.InvalidCatalogName)
+            if (actual is PostgresException pg && codigos.Contains(pg.SqlState))
             {
                 return true;
             }
