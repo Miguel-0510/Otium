@@ -2,11 +2,8 @@
 
 Diario de lectura, biblioteca y **lector de libros integrado**.
 
-> **Nombre comercial en evaluación.** `Otium` colisiona con competidores del mismo nicho y se va a
-> sustituir, pero la decisión no está cerrada: hay lista corta y evidencia en
-> [`DOCS/marca.md`](DOCS/marca.md). La candidata principal es **Elicona**, sin ninguna inversión en
-> marca hasta que R-90 cierre el nombre. El código, los ensamblados y la carpeta siguen usando
-> `Otium` hasta el renombrado (R-93).
+> **Marca confirmada:** el producto y el código usan el nombre **Otium**. El detalle de la
+> decisión está en [`DOCS/marca.md`](DOCS/marca.md).
 
 Otium reúne dos cosas que normalmente viven separadas: el cuaderno donde anotas lo que lees y
 el sitio donde lo lees. Trae tus EPUB sin DRM o lee obras de dominio público, con progreso

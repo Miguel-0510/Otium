@@ -56,7 +56,7 @@ La interfaz y el dominio están en español. Quedan pantallas heredadas de la pl
 | UI | Blazor Web App, render `InteractiveServer` |
 | Autenticación | ASP.NET Core Identity + cookies |
 | Base de datos | SQLite + EF Core |
-| Paquetes EF/Identity | `10.0.14` |
+| Paquetes EF/Identity | `10.0.16` (Npgsql `10.0.4`) |
 | APIs externas | Open Library (HTTPS), Z.ai GLM (HTTPS), Brevo HTTP API (HTTPS) |
 | PWA | `manifest.json`, `sw.js`, `instalar.js` |
 | Puerto local publicado | `http://localhost:5000` |
@@ -124,16 +124,10 @@ Components/
   Layout/                          MainLayout, menú, tema, instalación, reconexión
   Pages/                           Estantes, Amigos, Glosario, Privacidad, Error, NotFound
   Account/                         Identity: login, registro, gestión, 2FA, passkeys
+Otium.Data/                        Capa de datos: ApplicationDbContext, modelos, DTOs, ConfiguracionBaseDatos, BaseDatosInicializador
+Otium.Data.Migrations.PostgreSql/  Migraciones EF Core para PostgreSQL
 Data/
-  ApplicationDbContext.cs          EF Core + relaciones
-  ApplicationUser.cs               Usuario + CodigoAmigo
-  DescriptorErroresEs.cs           Traducción de errores de Identity
-  Migrations/                      Migraciones EF Core
-Models/
-  Libro.cs                         Libro + enum Estante
-  Amistad.cs                       Amistad + enum EstadoAmistad
-  EntradaLectura.cs               Travesías
-  PalabraGlosario.cs              Glosario
+  Migrations/                      Migraciones EF Core para SQLite (ensamblado web)
 Services/
   LibroService.cs                 CRUD de libros
   AmistadService.cs               Código, solicitudes, amigos
@@ -304,9 +298,9 @@ Sitio__UrlPublica=https://otium.example.com
 
 - `ConnectionStrings__DefaultConnection` acepta tanto el formato ADO.NET como la URL de Render (`postgresql://usuario:clave@host:puerto/base`). `ConfiguracionBaseDatos` la normaliza a ADO.NET con `SslMode=Require`; si la URL trae `?sslmode=...`, ese valor prevalece.
 - El proveedor se detecta por la forma de la cadena (URL de Postgres, `Host=`/`Server=`/`Username=`) o por `Database__Provider=PostgreSql|Sqlite`.
-- Las migraciones de `Data/Migrations` son de SQLite y **no son portables** a PostgreSQL. En PostgreSQL el esquema se crea desde el modelo con `EnsureCreatedAsync` (`Data/BaseDatosInicializador.cs`). R-01 del roadmap sustituye esto por migraciones Npgsql en un ensamblado aparte (`MigrationsAssembly`).
+- Las migraciones de `Data/Migrations` son de SQLite y **no son portables** a PostgreSQL. Las migraciones Npgsql viven en `Otium.Data.Migrations.PostgreSql/Migrations`; `AddBaseDeDatos` configura `MigrationsAssembly` solo para el proveedor PostgreSQL y `BaseDatosInicializador` aplica `MigrateAsync` en ambos proveedores. El procedimiento de baseline para bases creadas con `EnsureCreatedAsync` está en `DOCS/despliegue.md` §5.
 - El arranque reintenta 5 veces con espera exponencial y, si no puede preparar el esquema, **detiene la aplicación** en lugar de servir errores 500.
-- Data Protection persiste las claves en la tabla `DataProtectionKeys` de la base de datos cuando no se define `DataProtection__KeysPath`; esto funciona en Render free y evita invalidar sesiones y enlaces de recuperación en cada reinicio. Si se usa un Disk, configurar `DataProtection__KeysPath=/var/data/keys`. La tabla se crea de forma idempotente al arrancar (`Data/BaseDatosInicializador.cs`).
+- Data Protection persiste las claves en la tabla `DataProtectionKeys` de la base de datos cuando no se define `DataProtection__KeysPath`; esto funciona en Render free y evita invalidar sesiones y enlaces de recuperación en cada reinicio. Si se usa un Disk, configurar `DataProtection__KeysPath=/var/data/keys`. La tabla se crea con las migraciones (`AgregarClavesProteccionDatos` en SQLite e incluida en la migración inicial de PostgreSQL).
 - Si el proxy de Render no está en `Proxy__KnownProxies`, `ForwardedHeaders` no confía en `X-Forwarded-Proto`. Configurar el proxy o `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` para que `exigirHttps`, HSTS y las cookies `Secure` funcionen con TLS terminado en el borde.
 
 ---
@@ -314,11 +308,11 @@ Sitio__UrlPublica=https://otium.example.com
 ## 7. Convenciones para agentes
 
 - Trabajar en `C:\Proyectos\Otium`, no en `C:\Otium`.
-- **Marca:** el nombre seleccionado para clearance formal es **Olvium** (`ROADMAP.md`, Fase −1;
-  evidencia en `DOCS/marca.md`, §3.10). `Elicona` deja de ser candidata principal. La decisión no
-  está cerrada hasta que R-90 confirme ausencia de conflicto de marca: no crear dominios, correos,
-  handles, textos visibles ni configuración nueva con ninguna candidata hasta que R-90 cierre el
-  nombre. Hasta R-93, la carpeta y los ensamblados siguen siendo `Otium`.
+- **Marca:** el nombre oficial del producto, la carpeta y los ensamblados es **Otium** (ver `DOCS/marca.md`). No se usa ninguna marca alternativa ni hay renombrado pendiente.
+
+
+
+
 - Mantener la UI y los mensajes de dominio en español. Si se toca una pantalla heredada en inglés, traducirla de forma consistente.
 - Mantener `Nullable` habilitado y evitar introducir `!` innecesarios.
 - Usar `async`/`await`; no usar `.Result`, `.Wait()` ni `async void`.
@@ -399,7 +393,7 @@ La separación actual es **aceptable para beta privada**, no para un diseño por
 | Área | Estado | Nota |
 |---|---|---|
 | Compilación | Sí | 0 errores, 0 advertencias |
-| Pruebas automatizadas | Sí | `tests/Otium.Tests`; 68 pruebas y cobertura mínima del 70% de líneas |
+| Pruebas automatizadas | Sí | `tests/Otium.Tests`; 70 pruebas y cobertura mínima del 70% de líneas |
 | CI/CD | Sí | `.github/workflows/ci.yml`: restore, build, test con cobertura y auditoría de paquetes |
 | README / LICENSE / CHANGELOG | Parcial | `README.md` y `CHANGELOG.md` existen; falta `LICENSE` |
 | `.editorconfig` / `global.json` | No | Sin convenciones ni SDK fijado |

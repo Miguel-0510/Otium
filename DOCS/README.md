@@ -2,8 +2,7 @@
 
 Índice, estado y política documental del proyecto. **Empieza aquí.**
 
-- **Producto:** nombre comercial **en evaluación**; el código y la carpeta dicen `Otium` hasta R-93
-  (ver [`marca.md`](marca.md))
+- **Producto:** Otium (ver [`marca.md`](marca.md))
 - **Repositorio:** `C:\Proyectos\Otium`
 - **Última revisión del índice:** 2026-11-15
 

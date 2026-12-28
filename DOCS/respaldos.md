@@ -35,7 +35,7 @@ No se respaldan:
 2. Copia del `.db` a `Backups/`, junto a la base.
 3. Retención: se conservan los 5 respaldos más recientes.
 
-Nombres: `<nombre>_YYYYMMDD_HHmmss.db` (el prefijo lo fija el nombre comercial de R-90).
+Nombres: `otium_YYYYMMDD_HHmmss.db`.
 
 ## 4. Restauración actual
 

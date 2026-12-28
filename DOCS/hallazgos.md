@@ -9,9 +9,7 @@
 > - **Índice documental:** [`README.md`](README.md).
 > - Los hallazgos F-02, F-06, F-09, F-14 y F-20 se absorben en la Fase 0 del plan vigente.
 >
-> **Marca:** el nombre comercial está **en evaluación**. El renombrado y la solicitud de marca son
-> la Fase −1 del plan y no se ejecutan hasta que R-90 cierre el nombre. Nada de este documento debe
-> crear ficheros, dominios o configuración con una candidata.
+> **Marca:** el nombre oficial del producto y del repositorio es **Otium**.
 
 Los P0 ya cerrados (registro/códigos de amigo, recuperación de contraseña Opción B, secretos) y
 los P1 (eliminación/exportación, autorización por propietario, BD fuera de publicación,
@@ -54,7 +52,7 @@ Esfuerzo: **S** < 2 h · **M** 2–6 h · **L** 1–2 días · **XL** +2 días o
 | F-11 | Texto en inglés en el shell: `ReconnectModal` y pantallas de 2FA/passkeys — legacy P2-11 | P2 | M | [ ] |
 | F-12 | Duplicaciones de código: mapeo `LibroActualizarDTO` ×3 y `Nombre(Estante)` ×3 | P2 | S | [ ] |
 | F-13 | Último `async void` del fuente (`BotonTema.AlCambiarDePagina`) y `catch { }` en `BotonInstalar.DisposeAsync` | P2 | S | [ ] |
-| F-14 | `AddDbContext` + `AddDbContextFactory` registran la misma configuración SQLite dos veces — reabre P2-16 | P2 | S | [ ] |
+| F-14 | `AddDbContext` + `AddDbContextFactory` registran la misma configuración SQLite dos veces - reabre P2-16 | P2 | S | [x] |
 | F-15 | Re-render redundantes de `StateHasChanged` en `BuscadorLibros` (2 llamadas manuales) | P3 | S | [ ] |
 | F-16 | "Salir" no existe en el menú (`MenuUsuario`); el logout solo está dentro de Mi cuenta | P3 | S | [ ] |
 | F-17 | Auditoría formal de accesibilidad (contraste, foco, lectores de pantalla) y prueba en móvil real | P3 | L | [ ] |
@@ -364,8 +362,13 @@ justificación en comentario.
 
 ### F-14 — Doble registro de DbContext (reabre P2-16)
 
-**Estado:** [ ] Pendiente · **Esfuerzo:** S · **Lugar:**
+**Estado:** [x] Resuelto (2026-12-19) en R-01 · **Esfuerzo:** S · **Lugar:**
 `Services/Extensions/ServiceCollectionExtensions.cs` (`AddBaseDeDatos`)
+
+Se eliminó `AddDbContext` y se mantiene solo `AddDbContextFactory<ApplicationDbContext>(opciones,
+ServiceLifetime.Scoped)`, que registra también el contexto scoped que usa Identity. La
+configuración del proveedor se declara una vez y elige `MigrationsAssembly` según el proveedor
+(PostgreSQL o SQLite).
 
 **Problema:** pese a que el roadmap anterior (commit `b097289`) lo marcaba como
 unificado, el método registra **el mismo `Action<DbContextOptionsBuilder>` en

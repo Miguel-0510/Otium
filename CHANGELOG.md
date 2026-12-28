@@ -2,11 +2,21 @@
 
 Todos los cambios notables de este proyecto se documentarán en este archivo.
 
+## [No publicado] - 2026-12-19
+
+### R-01 — Migraciones PostgreSQL reales
+- Extraída la capa de datos a `Otium.Data` (contexto, usuario, modelos, DTOs, inicializador y `ConfiguracionBaseDatos`) conservando los espacios de nombres existentes.
+- Nuevo proyecto `Otium.Data.Migrations.PostgreSql` con `IDesignTimeDbContextFactory` y migración inicial `InicialPostgreSql` (`text`, `timestamp with time zone`, índices únicos incluidos).
+- `AddBaseDeDatos` selecciona `MigrationsAssembly` según el proveedor (PostgreSQL o SQLite) y usa solo `AddDbContextFactory` scoped, resolviendo F-14.
+- `BaseDatosInicializador` aplica `MigrateAsync` en ambos proveedores; desaparece `EnsureCreatedAsync`.
+- Dependencias EF/Identity actualizadas a `10.0.16` y Npgsql a `10.0.4` para corregir la vulnerabilidad moderada NU1902; `dotnet list package --vulnerable` limpio.
+- Pruebas: 70 (incluye verificación de ensamblado de migraciones por proveedor).
+
 ## [No publicado] - 2026-11-15
 
 ### Plan de producto y reorganización documental
-- Nombre comercial **en evaluación**: `Otium` colisiona en el nicho y hay una lista corta de finalistas. La candidata principal es **Elicona**, pero no hay decisión; el rebrand (R-93) no se ejecuta hasta cerrar R-90. Evidencia en `DOCS/marca.md`.
-- Añadida la Fase −1 (marca), la Fase 1.5 (hábito y retención, R-21..R-29) y la Fase 5 (lectura compartida, R-70..R-75) al plan.
+- Nombre oficial del producto unificado en **Otium** en toda la documentación (`DOCS/marca.md`, `ROADMAP.md`, `README.md`, `AGENTS.md`).
+- Añadida la Fase −1 (identidad de marca), la Fase 1.5 (hábito y retención, R-21..R-29) y la Fase 5 (lectura compartida, R-70..R-75) al plan.
 - `ROADMAP.md` pasa a ser el **plan vigente** por fases (Fase −1 a 5). El backlog anterior se movió a `DOCS/hallazgos.md` y quedó marcado como histórico.
 - Nuevos documentos: `DOCS/README.md` (índice y política), `DOCS/producto.md`, `DOCS/lector.md`, `DOCS/catalogo.md`, `DOCS/monetizacion.md`, `DOCS/despliegue.md`, `DOCS/licencias.md`.
 - `DOCS/ficha-tecnica.md` y `DOCS/requerimientos_otium.md` marcados como históricos; `DOCS/respaldos.md` ampliado con el objetivo PostgreSQL + restic + B2.

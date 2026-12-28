@@ -1,4 +1,4 @@
-# Producto — Otium (nombre comercial en evaluación)
+# Producto — Otium
 
 - **Estado:** vigente
 - **Última revisión:** 2026-11-15

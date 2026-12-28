@@ -1,19 +1,16 @@
-﻿# ROADMAP.md — Otium (nombre comercial en evaluación): lector, catálogo y monetización
+﻿# ROADMAP.md — Otium: lector, catálogo y monetización
 
 Plan de ejecución para convertir la beta privada en un producto de lectura con cobro y
 distribución en Play Store.
 
-- **Proyecto:** `C:\Proyectos\Otium` (carpeta y ensamblados sin renombrar; ver R-93)
-- **Nombre comercial:** **Olvium seleccionado para clearance formal (R-90)**. La decisión no
-  está cerrada hasta que R-90 confirme ausencia de conflicto de marca. Hay diez rondas de criba
-  (§3.1 a §3.9) más la selección documentada en §3.10 de `DOCS/marca.md`. Hasta que se cierre,
-  **no se compran dominios, no se reservan handles y no se renombra el código**.
+- **Proyecto:** `C:\Proyectos\Otium`
+- **Nombre comercial:** **Otium** (ver `DOCS/marca.md`). No hay renombrado pendiente.
 - **Base:** `a39b5e8` (`main`), árbol limpio
 - **Fecha de decisión del plan:** 2026-11-15
 - **Histórico:** los hallazgos F-xx de la auditoría viven en `DOCS/hallazgos.md`; siguen válidos
   como deuda técnica y se referencian donde toca, pero no se duplican aquí.
 - **Índice documental:** `DOCS/README.md`.
-- **Estado:** planificación cerrada. No se ha escrito código de ninguna fase.
+- **Estado:** Fase 0 iniciada; R-01 completado (2026-12-19).
 
 ---
 
@@ -29,7 +26,7 @@ distribución en Play Store.
 | D6 | Alcance de escala | **≤ 100 usuarios registrados, 10–25 circuitos concurrentes** en v1 | Dimensiona toda la capacidad; sin multi-instancia ni backplane |
 | D7 | Lectura sin conexión | **Fuera de alcance de la v1** | Incompatible con Blazor Server; se reevalúa con cliente propio en v3 |
 | D8 | DRM | **No se soporta**; se rechaza el archivo con mensaje explícito | Soporte DRM exige licencia y SDK de terceros; no aporta al modelo BYOF |
-| D9 | Nombre comercial | **En evaluación**; candidata principal **Elicona**, con lista corta y evidencia en `DOCS/marca.md` | `Otium` colisiona en el mismo nicho (`otium-library.com`, `otiumbookshelf.com`, `otiumfeed.it`). La decisión se cierra al final de la Fase −1, con clearance favorable; antes no se invierte en marca |
+| D9 | Nombre comercial | **Otium** (confirmado en `DOCS/marca.md`) | Se mantiene **Otium** en producto, código, ensamblados y documentación; conviene completar la revisión formal de registro (R-90) antes de invertir en marca |
 | D10 | Alcance funcional | Se incorporan las prácticas de **hábito y retención** (Fase 1.5) y la **diferenciación social** (Fase 5: mapas de personajes y lectura conjunta) | Sin retención no hay suscripción sostenible; sin diferenciación no hay motivo para pagar frente a un tracker gratuito |
 
 ### Decisiones de diseño derivadas (a aplicar desde la Fase 1)
@@ -50,8 +47,7 @@ distribución en Play Store.
 1. Un PR por tarea; no mezclar fases en el mismo PR.
 2. Cada tarea incluye prueba automatizada o procedimiento reproducible de verificación.
 3. Antes de cerrar: `dotnet build Otium.csproj -c Release --nologo` sin advertencias nuevas
-   y `dotnet test Otium.slnx -c Release --nologo` en verde. Tras R-93, los mismos comandos con
-   el nombre definitivo del proyecto.
+   y `dotnet test Otium.slnx -c Release --nologo` en verde.
 4. Nada de secretos, bases de datos ni binarios en el repositorio.
 5. Se mantienen las convenciones existentes: servicios con interfaz, DTOs en la frontera,
    `IDbContextFactory`, autorización por propietario en la capa de servicio, UI en español.
@@ -120,105 +116,70 @@ IPlanService     // ObtenerPlanAsync, PuedeAgregarLibroAsync, ConsumirCuotaIAAsy
 
 ## 2.5 Fase −1 — Identidad de marca
 
-Objetivo: dejar de llamarse `Otium` antes de tocar la base de datos, el manifiesto de la PWA y
-las migraciones. El renombrado es mecánico pero transversal; hacerlo después de la Fase 0
-obligaría a repetirlo sobre `Otium.Data` y sobre la migración inicial de PostgreSQL.
-
-**El nombre seleccionado es Olvium.** Hay diez rondas de criba y la selección documentada en
-`DOCS/marca.md` (§3.1 a §3.10). La elección se cierra al final de esta fase, con la clearance de
-R-90 delante. Mientras no se cierre: nada de dominios, handles ni renombrado de código.
-
-**Evidencia acumulada (2026-11-15).** `Otium` está ocupado en el mismo nicho:
-`otium-library.com` (*book tracker and reading journal*, suscripción de pago),
-`otiumbookshelf.com` y `otiumfeed.it`; además hay una solicitud USPTO `OTIUM` (serial
-50156419, clase 041). En la lista corta, **Elicona** no tiene app en App Store ES/US ni en Play
-Store; `elicona.com` pertenece a una sala de arte y música japonesa (clase ajena); `elicona.es`,
-`elicona.app`, `elicona.com.es`, `getelicona.com`, `eliconareader.com`, `elicona.io`,
-`elicona.page`, `elicona.club` y `elicona.studio` no tienen delegación DNS, por lo que están
-libres o en parking. Lo mismo se comprobó, con distinto resultado, para `Alciona`, `Filomela`,
-`Aganipe`, `Calirroe`, `Luscinda`, `Melibea`, `Ismene`, `Kelaino`, `Krissa`, `Ianthe` y
-`Laelia`. Es un indicio, **no** un dictamen legal: la clearance formal es R-90.
+Objetivo: consolidar la identidad visual, los dominios y la situación legal del nombre oficial
+**Otium** (ver `DOCS/marca.md`). No hay renombrado pendiente en el código, la carpeta ni los
+ensamblados.
 
 | ID | Tarea | Prioridad | Esfuerzo | Depende de |
 |---|---|---|---|---|
-| R-90 | Clearance formal y elección del nombre | P0 | S (trámite externo) | — |
+| R-90 | Revisión formal de marca para **Otium** | P0 | S (trámite externo) | — |
 | R-91 | Dominios, correo y DNS | P0 | S | R-90 |
 | R-92 | Handles y reserva en tiendas | P1 | S | R-91 |
-| R-93 | Renombrado en código, datos y configuración | P0 | L | R-90 |
+| R-93 | Auditoría de consistencia de marca **Otium** | P2 | S | — |
 | R-94 | Identidad visual y PWA | P1 | M | R-91 |
 | R-95 | Solicitud de marca (OEPM) | P1 | M (trámite externo) | R-90 |
 
-### R-90 — Clearance formal y elección del nombre
+### R-90 — Revisión formal de marca para Otium
 
-Búsqueda en **OEPM** (España), **EUIPO** (UE) y **USPTO/TESS**, con foco en las clases
-**9** (software), **41** (educación, ocio, publicación) y **42** (servicios tecnológicos, SaaS),
-para las **finalistas** de `DOCS/marca.md` (no solo para Elicona). Revisar también
-denominaciones sociales en el registro mercantil y una búsqueda web de
-`"<nombre>" + app/lectura/libros/ebook` para descartar uso no registrado en el nicho.
+Búsqueda formal en **OEPM** (España), **EUIPO** (UE) y **USPTO/TESS** para **Otium**, con foco en
+las clases **9** (software), **41** (educación, ocio, publicación) y **42** (servicios
+tecnológicos, SaaS), teniendo en cuenta las referencias previas documentadas en `DOCS/marca.md`.
 
-**Aceptación.** Informe de una página por finalista con las marcas encontradas, clases, titular,
-estado y una recomendación explícita *adelante / adelante con reserva / descartar*. El resultado
-cierra la elección del nombre y desbloquea R-91 y R-93. Si todas las finalistas se descartan, se
-vuelve a la lista larga antes de gastar en dominio o logo. Alternativas ya descartadas:
-`Breviario` (apps religiosas), `Incunable` y `Florilegio` (app iOS), `Scholia` (app de lectura),
-`Lacuna` (varias apps), `Estrofa` (lector antiguo).
+**Aceptación.** Informe de situación con marcas encontradas, clases, titular, estado y riesgos
+para orientar el registro y la operación comercial.
 
 ### R-91 — Dominios, correo y DNS
 
-Comprar el dominio principal en `.es` y el `.app` para la TWA (obligatorio: Play exige HTTPS en
-el dominio de la app), más registro defensivo del `.com` si está libre o es asequible. **Se
-compra en cuanto R-90 cierre el nombre**, sin esperar al informe completo de marca: el dominio
-cuesta ~12 €/año y perderlo por esperar una búsqueda es peor que el coste hundido.
+Configurar el dominio principal en `.es` y el `.app` para la TWA (obligatorio: Play exige HTTPS en
+el dominio de la app), más registro defensivo del `.com` si está disponible.
 Correo `hola@<dominio>` (o el buzón actual) con **SPF, DKIM y DMARC** alineados con Brevo: sin
 DKIM los enlaces de recuperación acaban en spam y eso rompe un flujo P0 ya cerrado (P0-2).
 
-**Aceptación.** Los tres dominios resuelven con TLS válido, el correo transaccional de prueba
+**Aceptación.** Los dominios resuelven con TLS válido, el correo transaccional de prueba
 pasa DMARC y la bandeja de entrada lo recibe (no spam).
 
 ### R-92 — Handles y reserva en tiendas
 
-Reservar `@<nombre>` en Instagram, TikTok, X y YouTube y el nombre del repositorio. Registrar
-la ficha en Play Console con el nombre definitivo (`applicationId` se decide en R-51, pero el
-título visible no debe cambiar después). No hace falta reservar App Store en v1: no hay app iOS.
+Reservar `@otium` (o variante disponible) en Instagram, TikTok, X y YouTube y el nombre del
+repositorio. Registrar la ficha en Play Console con el nombre visible **Otium**. No hace falta
+reservar App Store en v1: no hay app iOS.
 
 **Aceptación.** Handles activos o en lista de espera documentada; nombre visible de Play
 Console fijado por escrito.
 
-### R-93 — Renombrado en código, datos y configuración
+### R-93 — Auditoría de consistencia de marca Otium
 
-Renombrar solución y ensamblados a `<Nombre>.*` (`<Nombre>.slnx`, `<Nombre>.csproj`,
-`tests/<Nombre>.Tests`, `<Nombre>.Data` cuando exista) y el espacio de nombres raíz, de forma
-mecánica y en un único PR. Renombrar los textos visibles (título, `manifest.json`, `sw.js`,
-política de privacidad, términos, correos de Brevo, `Sitio:UrlPublica`), la cookie de
-autenticación y las claves de configuración prefijadas si las hubiera. El nombre concreto lo
-fija R-90.
+Verificar que la solución, los ensamblados (`Otium.slnx`, `Otium.csproj`, `Otium.Data`,
+`tests/Otium.Tests`), la UI, el manifiesto (`manifest.json`, `sw.js`), los correos y la
+documentación usan de forma consistente el nombre **Otium**.
 
-**Cuidado.** Cambiar el nombre de la cookie invalida sesiones activas: aceptable ahora (beta),
-no lo sería después. La clave de Data Protection no cambia, así que los enlaces de
-recuperación emitidos antes siguen siendo válidos. La base de datos de desarrollo se renombra a
-`<nombre>.db`; en producción el nombre lo fija `ConnectionStrings__DefaultConnection` y no se
-toca.
-
-**Aceptación.** `dotnet build -c Release` y `dotnet test` en verde; ningún `Otium` visible en
-la UI, el manifiesto, los correos ni los metadatos de ensamblado; sesión nueva iniciada y
-recuperación de contraseña probada con el nombre nuevo.
+**Aceptación.** `dotnet build -c Release` y `dotnet test` en verde; toda la UI, el manifiesto,
+los correos y la documentación usan **Otium**.
 
 ### R-94 — Identidad visual y PWA
 
-Logotipo y símbolo derivados del nombre que cierre R-90 (evitar el libro genérico), paleta con
-tema claro, sepia y oscuro, tipografía de lectura con licencia libre, iconos PWA 192/512 y
-*maskable*, splash de la TWA y una guía mínima de tono de voz. Los iconos actuales se
-regeneran; el manifest y el tema se ajustan en R-50.
+Logotipo y símbolo para **Otium** (evitar el libro genérico), paleta con tema claro, sepia y
+oscuro, tipografía de lectura con licencia libre, iconos PWA 192/512 y *maskable*, splash de la
+TWA y una guía mínima de tono de voz. Los iconos actuales se regeneran; el manifest y el tema se
+ajustan en R-50.
 
 **Aceptación.** Set de iconos validado en el *Lighthouse* de la PWA y contraste AA en los tres
 temas (el sepia y el OLED entran en R-22).
 
 ### R-95 — Solicitud de marca (OEPM)
 
-Solicitud de marca denominativa y figurativa en **OEPM**, clases 9 y 42 (valorar 41). Coste
-aproximado 150 € la primera clase y ~50 € cada adicional. EUIPO (marca de la UE, ~850 €) solo
-después de validar tracción, no antes. La solicitud se presenta con la marca ya en uso o con
-intención de uso, nunca antes de la clearance.
+Valorar la solicitud de marca denominativa y figurativa de **Otium** en **OEPM**, clases 9 y 42
+(valorar 41), una vez completada la revisión formal de R-90.
 
 **Aceptación.** Justificante de solicitud archivado y fecha de publicación en el BOPI anotada
 para vigilar oposiciones.
@@ -242,6 +203,10 @@ ni el lector ni el cobro son sostenibles.
 | R-08 | Rotación de credenciales | P0 | S | — |
 
 ### R-01 — Migraciones PostgreSQL reales
+
+**Estado:** completado (2026-12-19). Capa de datos extraída a `Otium.Data`; migraciones Npgsql
+propias en `Otium.Data.Migrations.PostgreSql`; `MigrateAsync` en ambos proveedores; F-14 resuelto.
+Pendiente verificar la migración contra un PostgreSQL real en el VPS/staging.
 
 **Problema.** `Data/BaseDatosInicializador.cs:55-73` usa `EnsureCreatedAsync` en PostgreSQL
 porque las migraciones de `Data/Migrations` son SQLite. Con clientes de pago no se puede
@@ -575,7 +540,7 @@ correo ni libros de otros estantes; sin token válido no hay listado.
 
 ### R-26 — Recap anual en imagen
 
-"Tu año en <Nombre>": libros leídos, páginas, racha más larga, mejor puntuación, género
+"Tu año en Otium": libros leídos, páginas, racha más larga, mejor puntuación, género
 dominante y una cita. Render en el cliente con `<canvas>` (sin dependencia nueva de imágenes
 en servidor) y descarga/share vía Web Share API con imagen.
 
@@ -916,7 +881,7 @@ describe clubes y mapas sin ambigüedad.
 
 | Hito | Contenido | Criterio de salida |
 |---|---|---|
-| **M0 — Identidad** | Fase −1 (R-90..R-95) | Clearance favorable, dominio y correo con la marca nueva, build renombrado sin `Otium` visible y solicitud OEPM presentada |
+| **M0 — Identidad** | Fase −1 (R-90..R-95) | Nombre **Otium** confirmado, dominio y correo con SPF/DKIM/DMARC, revisión formal y solicitud OEPM presentada |
 | **M1 — Lector local** | Fase 0 (R-01, R-03) + Fase 1 | Un EPUB real se sube, se lee, guarda progreso y genera glosario y travesía en local |
 | **M1.5 — Hábito** | Fase 1.5 | Rachas, recap y demo funcionando; la página de precios se puede enseñar sin pedir registro |
 | **M2 — Producción** | R-02, R-04..R-08 | App accesible por HTTPS en el dominio, con backups restaurados y alertas |
@@ -927,8 +892,7 @@ describe clubes y mapas sin ambigüedad.
 
 Dependencias: **M0 → M1 → M1.5 → M2 → M3 → M4 → M5 → M6**. La prueba cerrada de Play arranca
 en M2 para que los 14 días no bloqueen M5. La rotación de credenciales (R-08) es requisito de
-M2, no de M5. M0 no se puede saltar: renombrar después de R-01 obliga a repetir el trabajo
-sobre `Otium.Data` y sobre la migración inicial de PostgreSQL.
+M2, no de M5.
 
 ---
 
@@ -945,8 +909,8 @@ sobre `Otium.Data` y sobre la migración inicial de PostgreSQL.
 | Blazor Server se queda sin memoria con sesiones largas | Medio | Medir en M2; límite de circuitos; reinicio programado; plan de migración a cliente propio si crece |
 | Crecimiento del almacenamiento | Medio | Límite por plan, deduplicación por `Sha256`, compartición de obras de catálogo |
 | Fuga de datos personales a Sentry | Medio | `SendDefaultPii = false` (ya configurado), revisión de eventos |
-| Colisión de marca u oposición de un tercero | Alto | Clearance formal (R-90) antes de comprar dominio o logo; registro OEPM (R-95); lista corta de nombres alternativos ya cribada |
-| Renombrar tarde, con usuarios reales | Medio | Un único renombrado en M0, antes de R-01; `301` desde el dominio antiguo y el dominio viejo apuntando durante 12 meses |
+| Colisión de marca u oposición de un tercero | Alto | Revisión formal (R-90) antes de registrar la marca; registro OEPM (R-95) |
+| Expansión comercial con marca existente | Medio | Documentar las referencias previas detectadas en `DOCS/marca.md` y validar jurídicamente antes de escalar |
 | El mapa de personajes revela un spoiler | Crítico para la propuesta de valor | Filtro por `PrimeraAparicion` **en la consulta**, estado `Pendiente`/`Confirmado`, pruebas de API con N=3 y N=10 |
 | Mala conducta o spoilers deliberados en clubes | Medio | Reporte y moderación (R-75), hilos por capítulo, expulsión y bloqueo ya existentes |
 | Coste de IA de los mapas fuera de control | Medio | Caché por `Sha256` del EPUB, cuota separada del glosario, extracción solo de libros abiertos alguna vez |
@@ -963,7 +927,7 @@ sobre `Otium.Data` y sobre la migración inicial de PostgreSQL.
 | Almacenamiento | 100 usuarios × 10 libros × 2 MB ≈ 2 GB; catálogo compartido ≈ 5–20 GB con caché selectiva |
 | Hetzner CX22 | ~5–6 €/mes |
 | Backblaze B2 | ~1 €/mes con 50 GB |
-| Dominio | ~12 €/año (`<nombre>.es` + `<nombre>.app`) |
+| Dominio | ~12 €/año (`otium.es` + `otium.app`, o variante disponible) |
 | Marca OEPM | ~150 € (clase 9) + ~50 € por clase adicional; EUIPO opcional ~850 € |
 | Play Console | 25 USD único |
 | Paddle | ~5 % + 0,50 € por transacción |
@@ -999,6 +963,5 @@ Coste fijo de operación: **~8–10 €/mes** antes de IA y comisiones.
    marcan allí como absorbidas por este plan para no duplicar trabajo.
 4. Revisión del roadmap al cerrar cada hito: lo no validado por usuarios reales se recorta,
    no se acumula.
-5. La Fase −1 (R-90..R-95) se ejecuta antes de R-01. Si la clearance de R-90 no es favorable,
-   se elige la siguiente opción de la lista corta antes de escribir una línea de código:
-   cambiar de nombre después de crear `Otium.Data` y la migración inicial duplica el trabajo.
+5. El nombre oficial es **Otium** (ver `DOCS/marca.md`); no hay renombrado pendiente antes de
+   continuar con la Fase 0 ni con las fases siguientes.
