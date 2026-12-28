@@ -23,8 +23,10 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Usuario no root para ejecutar la aplicacion.
-RUN groupadd -r app && useradd -r -g app -d /app -s /sbin/nologin app
+# La imagen aspnet:10.0 ya incluye el grupo y el usuario no root 'app'.
+# Se crea solo si faltara en una imagen base distinta, evitando fallar por duplicado.
+RUN (getent group app >/dev/null 2>&1 || groupadd -r app) \
+    && (id -u app >/dev/null 2>&1 || useradd -r -g app -d /app -s /sbin/nologin app)
 
 COPY --from=build /app/publish .
 
