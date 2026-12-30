@@ -25,6 +25,13 @@
 <body>
     <Routes />
     <ReconnectModal />
+    <script>
+        // API síncrona para Blazor - disponible ANTES de que carguen los módulos
+        window.otiumMotion = window.otiumMotion || {
+            animarWipe: function () { return Promise.resolve(); },
+            animarDeleteCollapse: function () { return Promise.resolve(); }
+        };
+    </script>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script src="@Assets["Components/Account/Shared/PasskeySubmit.razor.js"]" type="module"></script>
     <script src="@Assets["js/glosario-drawer.js"]" type="module"></script>

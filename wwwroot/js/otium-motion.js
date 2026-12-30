@@ -330,11 +330,19 @@ function registrarToggleTema() {
 // 7. DELETE COLLAPSE — Animación de colapso al eliminar item (Glosario)
 // ============================================================================
 
-async function animarDeleteCollapse(elemento) {
+async function animarDeleteCollapse(param) {
   if (estado.prefiereReducido) return Promise.resolve();
-  if (!elemento) return Promise.resolve();
+  if (!param) return Promise.resolve();
 
-  const item = elemento.closest('li') || elemento;
+  // param puede ser un ElementReference (objeto) o un ID numérico
+  let item;
+  if (typeof param === 'number' || typeof param === 'string') {
+    // Buscar por data-palabra-id
+    item = document.querySelector(`[data-palabra-id="${param}"]`);
+  } else {
+    // Es un ElementReference, usar closest
+    item = param.closest ? param.closest('li') : param;
+  }
   if (!item) return Promise.resolve();
 
   return new Promise((resolve) => {

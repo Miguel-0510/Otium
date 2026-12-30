@@ -64,7 +64,7 @@
             @foreach (var p in palabras)
             {
                 var expandida = expandidas.Contains(p.Id);
-                <li @ref="@(itemRefs[p.Id])">
+                <li data-palabra-id="@p.Id">
                     <div class="glosario-cabecera">
                         <button class="glosario-toggle" @onclick="() => Alternar(p.Id)">
                             <span class="travesia-flecha">@(expandida ? "▾" : "▸")</span>
@@ -113,8 +113,6 @@
     private bool buscando;
     private string mensaje = "";
     private bool exito;
-
-    private readonly Dictionary<int, ElementReference> itemRefs = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -197,11 +195,7 @@
         if (await Servicio.EliminarAsync(usuarioId, p.Id))
         {
             // Animar colapso antes de remover del DOM
-            if (itemRefs.TryGetValue(p.Id, out var elementRef))
-            {
-                await JS.InvokeVoidAsync("otiumMotion.animarDeleteCollapse", elementRef);
-                itemRefs.Remove(p.Id);
-            }
+            await JS.InvokeVoidAsync("otiumMotion.animarDeleteCollapse", p.Id);
             palabras.Remove(p);
             expandidas.Remove(p.Id);
         }
