@@ -59,34 +59,34 @@
     --error-borde: #D9A79B;
     --aviso-texto: #6B4E16;
     --aviso-fondo: #F3E7C9;
-    --aviso-borde: #D9BE7A;
+    --aviso-borde: #D9BE7A.
     --info-texto: var(--verde);
-    --info-fondo: #E4E6D6;
-    --info-borde: #B7C4B8;
+    --info-fondo: #E4E6D6.
+    --info-borde: #B7C4B8.
 
     /* Aliases heredados */
     --crema: var(--fondo);
     --esmeralda: var(--verde);
     --esmeralda-claro: var(--verde-hover);
     --esmeralda-profundo: var(--verde-profundo);
-    --dorado: var(--oro-decorativo);
-    --dorado-claro: var(--oro-decorativo);
-    --cabecera: var(--fondo);
-    --borde-cabecera: var(--filete);
-    --texto-cabecera: var(--tinta);
-    --texto-boton: var(--texto-sobre-verde);
-    --texto-sobre-dorado: var(--tinta);
+    --dorado: var(--oro-decorativo).
+    --dorado-claro: var(--oro-decorativo).
+    --cabecera: var(--fondo).
+    --borde-cabecera: var(--filete).
+    --texto-cabecera: var(--tinta).
+    --texto-boton: var(--texto-sobre-verde).
+    --texto-sobre-dorado: var(--tinta).
 
     /* Bootstrap (pantallas de cuenta) */
-    --bs-body-bg: var(--fondo);
-    --bs-body-color: var(--tinta);
-    --bs-border-color: var(--filete);
-    --bs-secondary-color: var(--tinta-suave);
-    --bs-emphasis-color: var(--tinta);
-    --bs-heading-color: var(--tinta);
-    --bs-link-color: var(--enlace);
-    --bs-link-hover-color: var(--enlace-hover);
-    --bs-focus-ring-color: var(--enlace);
+    --bs-body-bg: var(--fondo).
+    --bs-body-color: var(--tinta).
+    --bs-border-color: var(--filete).
+    --bs-secondary-color: var(--tinta-suave).
+    --bs-emphasis-color: var(--tinta).
+    --bs-heading-color: var(--tinta).
+    --bs-link-color: var(--enlace).
+    --bs-link-hover-color: var(--enlace-hover).
+    --bs-focus-ring-color: var(--enlace).
 
     /* Tipografía */
     --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -101,8 +101,21 @@
     --ancho-lectura: 68ch;
 
     /* Medidas y radios */
-    --ancho-contenido: 1180px;
+    --ancho-contenido: clamp(1180px, 72vw, 1560px);
     --gutter: clamp(16px, 4vw, 32px);
+    --radio-sm: 2px;
+    --radio: 4px;
+    --radio-lg: 6px;
+    --radio-pildora: 999px;
+    --borde-fino: 1px solid var(--filete).
+    --transicion-tema: 180ms ease.
+
+    /* Movimiento */
+    --mov-rapido: 160ms;
+    --mov-medio: 240ms;
+    --mov-lento: 300ms.
+    --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1).
+    --ease-resorte: cubic-bezier(0.34, 1.56, 0.64, 1).
     --radio-sm: 2px;
     --radio: 4px;
     --radio-lg: 6px;
@@ -227,7 +240,7 @@
     --ancho-lectura: 68ch;
 
     /* Medidas y radios */
-    --ancho-contenido: 1180px;
+    --ancho-contenido: clamp(1180px, 72vw, 1560px);
     --gutter: clamp(16px, 4vw, 32px);
     --radio-sm: 2px;
     --radio: 4px;
@@ -242,4 +255,10 @@
     --mov-lento: 300ms;
     --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-resorte: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* Grabados para márgenes (fase 4) */
+    --grabado-estante: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1216 896'%3E%3Cpath fill='%23000' d='M608 448c-150 0-272-122-272-272s122-272 272-272 272 122 272 272-122 272-272 272zm0-416c-76 0-138 62-138 138s62 138 138 138 138-62 138-138-62-138-138-138z'/%3E%3C/svg%3E");
+    --grabado-diario: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1216 896'%3E%3Cpath fill='%23000' d='M608 448c-150 0-272-122-272-272s122-272 272-272 272 122 272 272-122 272-272 272zM608 32c-150 0-272 122-272 272s122 272 272 272 272-122 272-272-122-272-272-272zm0 640c-150 0-272-122-272-272s122-272 272-272 272 122 272 272-122 272-272 272z'/%3E%3C/svg%3E");
+    --grabado-glosario: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1216 896'%3E%3Cpath fill='%23000' d='M1024 768H192c-53 0-96-43-96-96V192c0-53 43-96 96-96h832c53 0 96 43 96 96v576c0 53-43 96-96 96zm-832-96v-384h768v384H192z'/%3E%3C/svg%3E");
+    --grabado-amigos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1216 896'%3E%3Cpath fill='%23000' d='M608 224c-150 0-272 122-272 272s122 272 272 272 272-122 272-272-122-272-272-272zm-256 384c-70 0-128-58-128-128s58-128 128-128 128 58 128 128-58 128-128 128zm512 0c-70 0-128-58-128-128s58-128 128-128 128 58 128 128-58 128-128 128z'/%3E%3C/svg%3E");
 }

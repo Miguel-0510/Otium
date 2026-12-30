@@ -174,3 +174,40 @@
         padding: 20px 14px 0;
     }
 }
+
+/* ---------- Repisas multi-fila (Fase 4) ---------- */
+.repisa-multi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 5px;
+    min-height: 224px;
+    padding: 24px 22px 0;
+    background: var(--tarjeta);
+    border: 1px solid var(--filete);
+    border-bottom: 8px solid var(--oro-decorativo);
+    border-radius: var(--radio-lg) var(--radio-lg) 0 0;
+    overflow-x: hidden;
+}
+
+.repisa-multi .lomo {
+    flex: none;
+}
+
+.portadas-multi {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
+    padding: 4px 2px 16px;
+}
+
+@media (max-width: 600px) {
+    .repisa-multi {
+        padding: 20px 14px 0;
+    }
+
+    .portadas-multi {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 10px;
+    }
+}

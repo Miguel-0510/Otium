@@ -2,7 +2,7 @@
 @using Otium.Models.DTOs
 @inject IJSRuntime JS
 
-<div class="repisa-contenedor">
+<div class="repisa-contenedor" style="--grabado: var(--grabado-estante);">
     <div class="cambio-vista">
         <button class="@(vista == "lomos" ? "activo" : "")"
                 @onclick="CambiarVistaLomos"
@@ -16,7 +16,7 @@
 
     @if (vista == "lomos")
     {
-        <div class="repisa">
+        <div class="repisa repisa-multi">
             @foreach (var libro in Libros.Where(l => l.Estante == EstanteActual))
             {
                 <button class="lomo @(libro == LibroSeleccionado ? "elegido" : "")"
@@ -36,7 +36,7 @@
     }
     else
     {
-        <div class="portadas">
+        <div class="portadas portadas-multi">
             @foreach (var libro in Libros.Where(l => l.Estante == EstanteActual))
             {
                 <button class="tarjeta-libro @(libro == LibroSeleccionado ? "elegido" : "")"
