@@ -7,6 +7,10 @@
     <base href="/" />
     <meta id="meta-color-tema" name="theme-color" content="#F3EAD7" />
     <script src="@Assets["tema.js"]"></script>
+    <script src="@Assets["js/otium-wipe.js"]"></script>
+    <script src="@Assets["js/otium-dock.js"]"></script>
+    <script src="@Assets["js/otium-shared.js"]"></script>
+    <script src="@Assets["js/otium-lista.js"]"></script>
     <ResourcePreloader />
     <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
     <link rel="stylesheet" href="@Assets["css/tokens.css"]" />
@@ -25,13 +29,6 @@
 <body>
     <Routes />
     <ReconnectModal />
-    <script>
-        // API síncrona para Blazor - disponible ANTES de que carguen los módulos
-        window.otiumMotion = window.otiumMotion || {
-            animarWipe: function () { return Promise.resolve(); },
-            animarDeleteCollapse: function () { return Promise.resolve(); }
-        };
-    </script>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script src="@Assets["Components/Account/Shared/PasskeySubmit.razor.js"]" type="module"></script>
     <script src="@Assets["js/glosario-drawer.js"]" type="module"></script>

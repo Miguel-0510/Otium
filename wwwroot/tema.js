@@ -43,12 +43,12 @@
         obtenerVariante: function () {
             return document.documentElement.getAttribute('data-theme-variant') || 'classica';
         },
-        alternar: function () {
+        alternar: async function () {
             var actual = document.documentElement.getAttribute('data-theme') || 'light';
             var nuevo = actual === 'dark' ? 'light' : 'dark';
-            var variante = nuevo === 'dark' ? (varianteGuardada() || 'classica') : null;
-            aplicar(nuevo, variante);
+            var r = document.querySelector('.boton-tema').getBoundingClientRect();
             try { localStorage.setItem('otium-tema', nuevo); } catch (e) { }
+            await window.otiumWipe(r.left + r.width / 2, r.top + r.height / 2, function () { aplicar(nuevo); });
             return nuevo;
         },
         establecerVariante: function (variante) {

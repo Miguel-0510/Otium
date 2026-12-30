@@ -64,34 +64,40 @@
             @foreach (var p in palabras)
             {
                 var expandida = expandidas.Contains(p.Id);
-                <li data-palabra-id="@p.Id">
-                    <div class="glosario-cabecera">
-                        <button class="glosario-toggle" @onclick="() => Alternar(p.Id)">
-                            <span class="travesia-flecha">@(expandida ? "▾" : "▸")</span>
-                            <strong>@p.Palabra</strong>
-                            @if (!string.IsNullOrEmpty(p.LibroTitulo))
-                            {
-                                <span class="glosario-libro">de «@p.LibroTitulo»</span>
-                            }
-                        </button>
+                <li @key="p.Id" data-swipe data-fila="@p.Id">
+                    <div class="swipe-acciones">
+                        <button class="boton sm verde" @onclick="() => Editar(p)">Editar</button>
+                        <button class="boton sm peligro" @onclick="() => Quitar(p)">Eliminar</button>
                     </div>
-    @if (expandida)
-    {
-        <p class="glosario-definicion">@p.Definicion</p>
-        @if (palabraEnEdicion == p.Id)
-        {
-            <textarea @bind="nuevaDefinicion" class="edicion-definicion" rows="3"></textarea>
-            <div class="acciones-edicion">
-                <button class="boton sm" @onclick="() => GuardarEdicion(p)">Guardar</button>
-                <button class="boton secundario sm" @onclick="CancelarEdicion">Cancelar</button>
-            </div>
-        }
-        else
-        {
-            <button class="boton sm" @onclick="() => Editar(p)">Editar</button>
-            <button class="boton peligro sm quitar-palabra" @onclick="() => Quitar(p)">Quitar palabra</button>
-        }
-    }
+                    <div class="swipe-frente">
+                        <div class="glosario-cabecera">
+                            <button class="glosario-toggle" @onclick="() => Alternar(p.Id)">
+                                <span class="travesia-flecha">@(expandida ? "▾" : "▸")</span>
+                                <strong>@p.Palabra</strong>
+                                @if (!string.IsNullOrEmpty(p.LibroTitulo))
+                                {
+                                    <span class="glosario-libro">de «@p.LibroTitulo»</span>
+                                }
+                            </button>
+                        </div>
+                        @if (expandida)
+                        {
+                            <p class="glosario-definicion">@p.Definicion</p>
+                            @if (palabraEnEdicion == p.Id)
+                            {
+                                <textarea @bind="nuevaDefinicion" class="edicion-definicion" rows="3"></textarea>
+                                <div class="acciones-edicion">
+                                    <button class="boton sm" @onclick="() => GuardarEdicion(p)">Guardar</button>
+                                    <button class="boton secundario sm" @onclick="CancelarEdicion">Cancelar</button>
+                                </div>
+                            }
+                            else
+                            {
+                                <button class="boton sm" @onclick="() => Editar(p)">Editar</button>
+                                <button class="boton peligro sm quitar-palabra" @onclick="() => Quitar(p)">Eliminar</button>
+                            }
+                        }
+                    </div>
                 </li>
             }
         </ul>
@@ -192,12 +198,10 @@
 
     private async Task Quitar(PalabraGlosarioDTO p)
     {
-        if (await Servicio.EliminarAsync(usuarioId, p.Id))
-        {
-            // Animar colapso antes de remover del DOM
-            await JS.InvokeVoidAsync("otiumMotion.animarDeleteCollapse", p.Id);
-            palabras.Remove(p);
-            expandidas.Remove(p.Id);
-        }
+        await JS.InvokeVoidAsync("otiumLista.colapsar", p.Id);
+        var ok = false;
+        try { ok = await Servicio.EliminarAsync(usuarioId, p.Id); }
+        finally { if (!ok) await JS.InvokeVoidAsync("otiumLista.restaurar", p.Id); }
+        if (ok) { palabras.Remove(p); expandidas.Remove(p.Id); }
     }
 }

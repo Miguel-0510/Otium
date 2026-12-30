@@ -59,12 +59,9 @@
     {
         try
         {
-            // Primero alternar el tema en JS (actualiza localStorage y data-theme)
+            // otiumTema.alternar ya hace el wipe internamente
             var nuevo = await JS.InvokeAsync<string>("otiumTema.alternar");
             esOscuro = nuevo == "dark";
-
-            // Luego animar wipe con el tema NUEVO
-            await JS.InvokeVoidAsync("otiumMotion.animarWipe", nuevo);
 
             StateHasChanged();
         }

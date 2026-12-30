@@ -55,7 +55,7 @@
     }
 
     .gradual-blur { opacity: 0 !important; }
-    [data-dock-magnify] * { transform: none !important; }
+    [data-dock] * { transform: none !important; }
 }
 
 /* ==========================================================================
@@ -87,32 +87,46 @@
 }
 
 /* ==========================================================================
-   FLIP SHARED ELEMENTS — Transición de elementos compartidos
+   SHARED ELEMENTS — View Transitions para libro
    ========================================================================== */
-.flip-shared {
-    will-change: transform;
-    contain: layout style;
+::view-transition-group(book-cover),
+::view-transition-group(book-title),
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 600ms;
+    animation-timing-function: cubic-bezier(.4, 0, .2, 1);
 }
 
-.flip-animating {
-    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+.titulo-libro { width: fit-content; }  /* evita que el título se estire */
+
+/* ==========================================================================
+   DARK MODE WIPE — Mancha de tinta
+   ========================================================================== */
+.theme-wipe::view-transition-old(root),
+.theme-wipe::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
 }
 
 /* ==========================================================================
-   DOCK MAGNIFICATION — Escala en hover/focus
+   DOCK MAGNIFICATION — Escala tipo dock
    ========================================================================== */
-[data-dock-magnify] {
+[data-dock] {
+    position: relative;
     display: flex;
-    gap: 16px;
+    gap: 24px;
+    overflow: visible;
     align-items: flex-end;
 }
-
-[data-dock-magnify] > * {
-    transform-origin: center bottom;
-    transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
-                z-index 0ms;
-    will-change: transform;
+[data-dock-item] {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    transform-origin: bottom center;
+}
+[data-dock-item][data-dock-near] {
+    border-color: #B8892B;
+    box-shadow: 0 0 14px rgb(184 137 43 / .45);
 }
 
 /* ==========================================================================
@@ -176,3 +190,28 @@
 }
 
 .gradual-blur.visible { opacity: 1; }
+
+/* ==========================================================================
+   SWIPE ACCIONES (Glosario)
+   ========================================================================== */
+li[data-swipe] { position: relative; overflow: hidden; }
+.swipe-frente { position: relative; background: var(--tarjeta); touch-action: pan-y; }
+.swipe-acciones {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 0;
+    display: flex;
+    gap: 4px;
+    overflow: hidden;
+    visibility: hidden;
+}
+.swipe-acciones button {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   COLAPSO AL ELIMINAR (Glosario)
+   ========================================================================== */
+li[data-fila] { position: relative; }

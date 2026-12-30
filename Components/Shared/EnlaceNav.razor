@@ -3,7 +3,8 @@
 <a href="@Href"
    class="enlace-nav @(Activo ? "activo" : "") @Clase"
    aria-current="@(Activo ? "page" : null)"
-   title="@Title">
+   title="@Title"
+   @attributes="@AdditionalAttributes">
     @ChildContent
 </a>
 
@@ -23,6 +24,9 @@
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
     private bool Activo
     {

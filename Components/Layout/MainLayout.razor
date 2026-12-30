@@ -15,24 +15,20 @@
             <span class="marca-lema">el arte de leer sin prisa</span>
         </a>
 
-        <nav class="menu-principal" aria-label="Secciones principales" data-dock-magnify=".enlace-nav">
+        <nav class="menu-principal" aria-label="Secciones principales" data-dock>
             <AuthorizeView>
                 <Authorized>
-                    <EnlaceNav Href="/estantes" Prefijos="/,/estantes" Clase="enlace-nav">
+                    <EnlaceNav Href="/estantes" Prefijos="/,/estantes" Clase="enlace-nav" data-dock-item title="Mis estantes">
                         <Icono Nombre="estantes" />
-                        <span>Mis estantes</span>
                     </EnlaceNav>
-                    <EnlaceNav Href="/diario" Clase="enlace-nav">
+                    <EnlaceNav Href="/diario" Clase="enlace-nav" data-dock-item title="Diario">
                         <Icono Nombre="diario" />
-                        <span>Diario</span>
                     </EnlaceNav>
-                    <EnlaceNav Href="/glosario" Clase="enlace-nav">
+                    <EnlaceNav Href="/glosario" Clase="enlace-nav" data-dock-item title="Glosario">
                         <Icono Nombre="glosario" />
-                        <span>Glosario</span>
                     </EnlaceNav>
-                    <EnlaceNav Href="/amigos" Clase="enlace-nav">
+                    <EnlaceNav Href="/amigos" Clase="enlace-nav" data-dock-item title="Amigos">
                         <Icono Nombre="amigos" />
-                        <span>Amigos</span>
                     </EnlaceNav>
                 </Authorized>
             </AuthorizeView>
@@ -48,22 +44,18 @@
 
 <AuthorizeView>
     <Authorized>
-        <nav class="barra-inferior" aria-label="Secciones principales" data-dock-magnify=".enlace-inferior">
-            <EnlaceNav Href="/estantes" Prefijos="/,/estantes" Clase="enlace-inferior">
+        <nav class="barra-inferior" aria-label="Secciones principales" data-dock data-dock-max="1.25">
+            <EnlaceNav Href="/estantes" Prefijos="/,/estantes" Clase="enlace-inferior" data-dock-item title="Mis estantes">
                 <Icono Nombre="estantes" />
-                <span>Estantes</span>
             </EnlaceNav>
-            <EnlaceNav Href="/diario" Clase="enlace-inferior">
+            <EnlaceNav Href="/diario" Clase="enlace-inferior" data-dock-item title="Diario">
                 <Icono Nombre="diario" />
-                <span>Diario</span>
             </EnlaceNav>
-            <EnlaceNav Href="/glosario" Clase="enlace-inferior">
+            <EnlaceNav Href="/glosario" Clase="enlace-inferior" data-dock-item title="Glosario">
                 <Icono Nombre="glosario" />
-                <span>Glosario</span>
             </EnlaceNav>
-            <EnlaceNav Href="/amigos" Clase="enlace-inferior">
+            <EnlaceNav Href="/amigos" Clase="enlace-inferior" data-dock-item title="Amigos">
                 <Icono Nombre="amigos" />
-                <span>Amigos</span>
             </EnlaceNav>
         </nav>
     </Authorized>
