@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
@@ -15,6 +16,7 @@ using Otium.Services.Extensions;
 using Otium.Services.Options;
 using Sentry;
 using System.Net;
+using System.Text.Json;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -101,9 +103,17 @@ if (builder.Environment.IsDevelopment())
     builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 }
 
+builder.Services.AddOptions<RespaldosOptions>()
+    .Bind(builder.Configuration.GetSection(RespaldosOptions.Seccion))
+    .Validate(opciones => !string.IsNullOrWhiteSpace(opciones.RutaEstado), "Respaldos:RutaEstado es obligatorio.")
+    .Validate(opciones => opciones.HorasMaximas > 0, "Respaldos:HorasMaximas debe ser mayor que 0.")
+    .ValidateOnStart();
+
 builder.Services.AddScoped<SaludDbCheck>();
+builder.Services.AddScoped<SaludRespaldoCheck>();
 builder.Services.AddHealthChecks()
-    .AddCheck<SaludDbCheck>("db");
+    .AddCheck<SaludDbCheck>("db")
+    .AddCheck<SaludRespaldoCheck>("respaldo");
 
 builder.Services.AddOptions<ProteccionDatosOptions>()
     .Bind(builder.Configuration.GetSection(ProteccionDatosOptions.Seccion));
@@ -501,7 +511,26 @@ app.MapRazorComponents<App>()
 
 app.MapAdditionalIdentityEndpoints();
 
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = async (contexto, informe) =>
+    {
+        contexto.Response.ContentType = "application/json; charset=utf-8";
+        var respuesta = new
+        {
+            estado = informe.Status.ToString(),
+            comprobaciones = informe.Entries.ToDictionary(
+                entrada => entrada.Key,
+                entrada => new
+                {
+                    estado = entrada.Value.Status.ToString(),
+                    descripcion = entrada.Value.Description,
+                    datos = entrada.Value.Data
+                })
+        };
+        await contexto.Response.WriteAsync(JsonSerializer.Serialize(respuesta));
+    }
+});
 
 app.Run();
 
