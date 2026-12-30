@@ -44,7 +44,7 @@ Esfuerzo: **S** < 2 h · **M** 2–6 h · **L** 1–2 días · **XL** +2 días o
 | F-03 | `/terminos` aún cita "Gemini de Google" como proveedor de IA | P1 | S | [ ] |
 | F-04 | `robots.txt` declara `sitemap.xml` inexistente; `security.txt` con dominio placeholder desalineado de `/soporte` | P1 | S | [ ] |
 | F-05 | Errores de alta de libro/travesía invisibles para el usuario (estados muertos en `Estantes.razor`) | P1 | S | [ ] |
-| F-06 | Docker incoherente: root sin `USER`, `/var/data` vs `/data` del compose, healthcheck con `curl`, imágenes sin digest | P1 | M | [ ] |
+| F-06 | Docker incoherente: root sin `USER`, `/var/data` vs `/data` del compose, healthcheck con `curl`, imágenes sin digest | P1 | M | [x] |
 | F-07 | `CircuitBreaker` no thread-safe e instanciado por cliente (no pasa por DI) | P2 | S | [x] |
 | F-08 | CSP laxa (`'unsafe-inline'` en script/style, `ws:` siempre) y `AllowedHosts: "*"`; 429 sin página propia | P2 | M | [ ] |
 | F-09 | Workflows duplicados: `build.yml` redundante con el mismo `name: CI`; trigger de release poco coherente en `deploy.yml` | P2 | S | [ ] |
@@ -176,7 +176,17 @@ con mensaje en español.
 
 ### F-06 — Docker incoherente y sin endurecer
 
-**Estado:** [ ] Pendiente · **Esfuerzo:** M · **Lugar:** `Dockerfile`, `docker-compose.yml`
+**Estado:** [x] Resuelto por R-03 (2026-12-30) · **Esfuerzo:** M · **Lugar:** `Dockerfile`, `docker-compose.yml`, `Caddyfile`
+
+**Resolución (R-03):** `Dockerfile` corre como `app` (UID/GID 1654), usa solo `/data` con
+propietario correcto, instala `curl` antes de cambiar de usuario, fija SDK y ASP.NET por digest
+y publica con caché de restore (`--no-restore`). `docker-compose.yml` declara `app` +
+`postgres` + `caddy` con imágenes por digest, `restart: unless-stopped`, límites de CPU/memoria,
+logs `json-file` rotados y redes `edge`/`backend`; Postgres no publica puertos y `app` no
+publica el 8080 (solo Caddy en 80/443). El compose usa `PORT=8080` (sin `ASPNETCORE_URLS`) y
+`Program.cs` respeta `ASPNETCORE_URLS` si existe o cae a `0.0.0.0:{PORT}`. `Caddyfile` hace de
+proxy TLS/WebSocket. Pendiente verificar el arranque real con Docker en el VPS de R-04 (y medir
+el tamaño de imagen).
 
 **Problema:**
 1. El contenedor corre como **root** (no existe `USER`) — ⚠ el roadmap anterior lo marcaba
@@ -186,13 +196,6 @@ con mensaje en español.
 3. `healthcheck` del compose usa `curl`, que puede no estar en la imagen runtime de aspnet.
 4. Imágenes base sin digest (etiqueta flotante `10.0`).
 5. `ASPNETCORE_URLS` del compose es ignorado (el código fija `http://0.0.0.0:{PORT}`).
-
-**Pasos:**
-1. Añadir `USER` no root con permisos sobre `/data`; unificar ruta de datos (`/data`).
-2. Healthcheck en C# compacto (`dotnet` + HttpClient) o instalar `curl` explícitamente.
-3. Fijar imágenes por digest; revisar la coherencia de `GC`/`InvariantGlobalization` con el csproj.
-4. Alinear `ASPNETCORE_URLS` (o dejar que el código gobierna y quitar la variable del compose).
-5. Verificar el arranque local: `docker compose up` + `/health` respondiendo OK.
 
 **Criterio de aceptación:** contenedor no-root, un único volumen de datos, healthcheck
 funcional en la imagen, una sola ruta de datos y documentación alineada.

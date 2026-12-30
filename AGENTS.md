@@ -116,7 +116,10 @@ Program.cs                         Arranque, DI, pipeline, cabeceras, migracione
 Otium.csproj                       Proyecto web net10.0
 appsettings.json                   Configuración base
 appsettings.Development.json       Configuración local ignorada por Git (contiene secretos reales)
-Dockerfile                         Imagen de publicación
+Dockerfile                         Imagen de publicación multi-stage, no root y por digest
+docker-compose.yml                 app + postgres + caddy con redes, límites y logs rotados
+Caddyfile                          Proxy TLS/WebSocket hacia app:8080
+.env.example                       Plantilla de variables del compose (sin secretos)
 Components/
   App.razor                        HTML raíz, CSS compartido, PWA, scripts
   Routes.razor                     Router y AuthorizeRouteView
@@ -291,7 +294,12 @@ Reglas de compatibilidad:
 - `Sitio:UrlPublica` debe ser la URL externa real (por ejemplo, `https://pc.tail29325a.ts.net` con Tailscale Funnel o el dominio del VPS). Se usa para construir los enlaces de recuperación de contraseña; si está vacío, se usa la URL de la petición.
 - `UseHttpsRedirection`, `UseHsts` y cookies `Secure` solo se activan cuando `exigirHttps` es verdadero: `Production` y `Seguridad:PermitirHttp=false`.
 - En local sobre Tailscale se puede ejecutar en `Development` (recomendado) o en `Production` con `Seguridad__PermitirHttp=true`; en este último caso las cookies usan `SameAsRequest`.
-- En el VPS, Kestrel no debe escuchar en `0.0.0.0`; el proxy inverso termina TLS y reenvía a loopback.
+- En el VPS con Docker (R-03), `app` no publica puertos: solo Caddy (80/443) lo alcanza por la
+  red `edge`; Postgres vive en la red `backend` interna. En un host sin Docker, Kestrel no debe
+  escuchar en `0.0.0.0`; el proxy inverso termina TLS y reenvía a loopback.
+- `Program.cs` respeta `ASPNETCORE_URLS` si está definido (host con proxy en loopback); si no,
+  escucha en `http://0.0.0.0:{PORT}` (por defecto 8080). En Docker/PaaS se usa `PORT` y el
+  compose y el `HEALTHCHECK` comparten el mismo valor.
 - Las claves de Data Protection (filesystem o tabla `DataProtectionKeys`) y la base de datos deben vivir fuera de la carpeta de publicación (`DataProtection__KeysPath` si se usa y `ConnectionStrings__DefaultConnection`).
 - El CSP ya declara `wss:`; el proxy debe permitir WebSocket para Blazor Server.
 
@@ -433,7 +441,7 @@ La separación actual es **aceptable para beta privada**, no para un diseño por
 | PWA | Sí | Manifiesto, iconos, service worker, instalación |
 | Rendimiento | Aceptable | Suficiente para uso personal/pequeño |
 | Escalabilidad horizontal | No | SQLite + Blazor Server con estado por circuito |
-| Docker | Parcial | Sin usuario no root, healthcheck ni volumen declarado |
+| Docker | Sí (repositorio) | R-03: `app` no root (UID 1654) con `/data` propio, `curl` para healthcheck, imágenes por digest, compose `app`+`postgres`+`caddy`, límites y logs rotados; pendiente validar en VPS (R-04) |
 | Dependencias vulnerables | Sí | Sin vulnerabilidades conocidas al momento de la auditoría |
 
 **Veredicto:** P0 y P1 cerrados en código; pendiente verificar el despliegue TLS en el VPS Oracle. Antes de abrir al público, completar P2 (CI, respaldos, validación y endurecimiento operativo).
@@ -712,10 +720,15 @@ aplican retención 7/4/6 y alertan a Sentry. Documentación en `DOCS/respaldos.m
 
 #### P2-19. Docker y operación
 
-- `Dockerfile` corre como root, no declara `VOLUME /data`, no tiene `HEALTHCHECK` y no fija imágenes por digest.
-- `DataProtection:KeysPath=/data/keys` requiere que el directorio exista y tenga permisos.
-- No hay límites de recursos, logs persistentes ni estrategia de actualización.
-- `db.Database.Migrate()` al arrancar puede fallar y tumbar la app; en producción conviene un paso de migración controlado.
+**Estado: corregido en repositorio (R-03, 2026-12-30); pendiente validar en VPS (R-04).**
+`Dockerfile` corre como `app` no root (UID/GID 1654), usa solo `/data` con propietario
+correcto, instala `curl` para `HEALTHCHECK`, fija SDK/ASP.NET por digest y publica con
+`--no-restore`. `docker-compose.yml` levanta `app` + `postgres` + `caddy` con imágenes por
+digest, `restart: unless-stopped`, límites de CPU/memoria, logs `json-file` rotados, Postgres
+sin puerto público y `app` solo alcanzable por Caddy. `Program.cs` respeta `ASPNETCORE_URLS`
+si existe y, si no, usa `PORT` (el compose y el `HEALTHCHECK` usan 8080). Queda pendiente
+validar `docker compose up`, `/health` y tamaño de imagen < 300 MB en el VPS y valorar el paso
+de migración controlado.
 
 #### P2-20. Dependencias externas sin resiliencia
 

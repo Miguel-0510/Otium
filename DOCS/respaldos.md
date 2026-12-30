@@ -95,10 +95,17 @@ install -m 0644 -o root -g root \
   /opt/otium/ops/respaldos/otium-respaldos.cron /etc/cron.d/otium-respaldos
 ```
 
-`DATA_DIR` debe apuntar en el host al mismo contenido que el volumen `/data` del contenedor;
-el compose y el montaje definitivo se alinean en R-03. `STATE_FILE` debe ser legible por la
-aplicación en `Respaldos__RutaEstado` (por ejemplo, `/srv/otium/data/ultimo-respaldo.json` ↔
-`/data/ultimo-respaldo.json`).
+El compose de R-03 monta `${OTIUM_DATA_DIR:-/srv/otium/data}` en `/data`; `DATA_DIR` debe
+apuntar a ese mismo directorio del host. El directorio debe pertenecer al UID/GID 1654
+(usuario `app` del contenedor no root):
+
+```bash
+install -d -m 0750 -o 1654 -g 1654 /srv/otium/data
+```
+
+`STATE_FILE` debe ser legible por la aplicación en `Respaldos__RutaEstado`
+(`/srv/otium/data/ultimo-respaldo.json` ↔ `/data/ultimo-respaldo.json`). El script escribe el
+estado con permisos legibles para `app`.
 
 ## 5. Retención y verificación
 

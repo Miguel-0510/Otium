@@ -66,6 +66,7 @@ fin_iso="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 estado_tmp="${STATE_FILE}.tmp.$$"
 printf '{"fechaUtc":"%s","origen":"ops/respaldos/backup.sh","host":"%s"}\n' \
     "${fin_iso}" "$(hostname)" > "${estado_tmp}"
+chmod 0644 "${estado_tmp}"
 mv -f -- "${estado_tmp}" "${STATE_FILE}"
 
 duracion="$(( $(date +%s) - inicio_epoch ))"

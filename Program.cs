@@ -21,8 +21,13 @@ using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// En Docker/PaaS se usa PORT (el compose y el HEALTHCHECK usan el mismo valor).
+// Si ASPNETCORE_URLS está definido (host con proxy en loopback), se respeta.
 var puerto = Environment.GetEnvironmentVariable("PORT") ?? "8080";
-builder.WebHost.UseUrls($"http://0.0.0.0:{puerto}");
+if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{puerto}");
+}
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
