@@ -111,13 +111,15 @@
     protected override async Task OnInitializedAsync()
     {
         await CargarDatos();
-        await JS.InvokeVoidAsync("otiumLibro.inicializar", contenedorId, DotNetObjectReference.Create(this));
     }
 
     protected override async Task OnAfterRenderAsync(bool primeraVez)
     {
         if (primeraVez && Libro is not null)
         {
+            // Inicializar el módulo JS (solo en el cliente, después de prerender)
+            await JS.InvokeVoidAsync("otiumLibro.inicializar", contenedorId, DotNetObjectReference.Create(this));
+
             // Detectar móvil
             esMovil = await JS.InvokeAsync<bool>("eval", "window.innerWidth < 768");
             StateHasChanged();
@@ -340,7 +342,7 @@
 
     public void Dispose()
     {
-        JS.InvokeVoidAsync("otiumLibro.limpiar");
+        try { JS.InvokeVoidAsync("otiumLibro.limpiar"); } catch { }
     }
 
     [JSInvokable]
