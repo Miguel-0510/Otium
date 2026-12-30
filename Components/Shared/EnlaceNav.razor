@@ -1,0 +1,53 @@
+@inject NavigationManager Navegacion
+
+<a href="@Href"
+   class="enlace-nav @(Activo ? "activo" : "") @Clase"
+   aria-current="@(Activo ? "page" : null)"
+   title="@Title">
+    @ChildContent
+</a>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Href { get; set; } = "";
+
+    /// <summary>Rutas o prefijos que activan el enlace, separados por coma. Por defecto usa Href.</summary>
+    [Parameter]
+    public string? Prefijos { get; set; }
+
+    [Parameter]
+    public string? Clase { get; set; }
+
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private bool Activo
+    {
+        get
+        {
+            var relativa = Navegacion.ToBaseRelativePath(Navegacion.Uri);
+            var ruta = "/" + relativa.Split('?', '#')[0].Trim('/');
+            if (ruta.Length > 1)
+            {
+                ruta = ruta.TrimEnd('/');
+            }
+
+            var candidatas = (Prefijos ?? Href).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            return candidatas.Any(candidata =>
+            {
+                var prefijo = candidata.StartsWith('/') ? candidata : "/" + candidata;
+                if (prefijo.Length > 1)
+                {
+                    prefijo = prefijo.TrimEnd('/');
+                }
+
+                return prefijo == "/"
+                    ? ruta == "/"
+                    : ruta == prefijo || ruta.StartsWith(prefijo + "/", StringComparison.OrdinalIgnoreCase);
+            });
+        }
+    }
+}

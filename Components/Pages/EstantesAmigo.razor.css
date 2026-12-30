@@ -23,8 +23,8 @@
     gap: 6px;
     padding: 14px;
     background: var(--tarjeta);
-    border: 1px solid var(--linea);
-    border-radius: 12px;
+    border: 1px solid var(--filete);
+    border-radius: var(--radio-lg);
 }
 
 .caratula {
@@ -33,8 +33,8 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: var(--esmeralda);
-    border-radius: 8px;
+    background: var(--verde);
+    border-radius: var(--radio);
 }
 
 .caratula img {
@@ -46,31 +46,31 @@
 .sin-portada-grande {
     padding: 8px;
     font-family: var(--serif);
-    font-size: 1.6rem;
+    font-size: var(--escala-lg);
     font-weight: 600;
-    color: var(--dorado-claro);
+    color: var(--texto-sobre-verde);
     text-align: center;
 }
 
 .titulo-libro {
-    font-size: 0.92rem;
+    font-size: var(--escala-sm);
     line-height: 1.3;
 }
 
 .autor-libro {
-    font-size: 0.8rem;
+    font-size: var(--escala-xs);
     color: var(--tinta-suave);
 }
 
 .estrellas {
-    color: var(--dorado);
+    color: var(--oro-texto);
     letter-spacing: 0.08em;
 }
 
 .resena-libro {
     margin: 4px 0 0;
-    font-size: 0.82rem;
-    line-height: 1.45;
+    font-size: var(--escala-xs);
+    line-height: 1.5;
     color: var(--tinta-suave);
     white-space: pre-wrap;
 }

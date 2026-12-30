@@ -2,24 +2,42 @@
     margin: 20px 0 0;
 }
 
-.boton-travesias {
-    width: 100%;
+.seccion-cabecera {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 10px 14px;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--filete);
+}
+
+.seccion-cabecera h3 {
+    margin: 0;
+}
+
+.cerrar-seccion {
+    min-height: 32px;
+    padding: 2px 6px;
     font: inherit;
-    font-weight: 700;
+    font-size: var(--escala-sm);
+    font-weight: 600;
     color: var(--enlace);
-    text-align: center;
-    background: var(--tinte);
-    border: 1px solid var(--linea);
-    border-radius: 10px;
+    background: none;
+    border: 0;
+    border-radius: var(--radio-sm);
     cursor: pointer;
 }
 
-.boton-travesias:hover {
-    background: #CFE3D8;
+.cerrar-seccion:hover {
+    color: var(--enlace-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+
+@media (max-width: 699px) {
+    .cerrar-seccion {
+        min-height: 44px;
+    }
 }
 
 .contenido-travesias {
@@ -29,12 +47,12 @@
 .info-travesias {
     margin: 0 0 12px;
     padding: 12px 14px;
-    font-size: 0.9rem;
+    font-size: var(--escala-sm);
     line-height: 1.55;
     color: var(--tinta);
     background: var(--tinte);
-    border-left: 3px solid var(--esmeralda);
-    border-radius: 0 8px 8px 0;
+    border-left: 3px solid var(--verde);
+    border-radius: 0 var(--radio) var(--radio) 0;
 }
 
 .entradas-lectura {
@@ -45,7 +63,7 @@
 
 .entradas-lectura li {
     padding: 10px 0;
-    border-top: 1px solid var(--linea);
+    border-top: 1px solid var(--filete);
 }
 
 .travesia-cabecera {
@@ -73,18 +91,39 @@
 .travesia-flecha {
     flex: none;
     width: 14px;
-    font-size: 0.8rem;
-    color: var(--dorado);
+    font-size: var(--escala-xs);
+    color: var(--oro-texto);
 }
 
 .travesia-cuerpo {
     margin-top: 8px;
 }
 
+.entrada-paginas {
+    font-size: var(--escala-xs);
+    color: var(--tinta-suave);
+}
+
+.quitar-entrada {
+    margin-left: auto;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 2px 8px;
+    font-size: var(--escala-sm);
+    color: var(--tinta-suave);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.quitar-entrada:hover {
+    color: var(--peligro);
+}
+
 .entrada-resumen {
     margin-top: 6px;
-    font-size: 0.9rem;
-    line-height: 1.5;
+    font-size: var(--escala-sm);
+    line-height: var(--interlineado-lectura);
     overflow-wrap: anywhere;
     word-break: break-word;
     white-space: pre-wrap;
@@ -94,12 +133,12 @@
     margin-top: 8px;
     padding: 10px 14px;
     line-height: 28px;
-    background-image: linear-gradient(to bottom, transparent 27px, var(--linea) 27px);
+    background-image: linear-gradient(to bottom, transparent 27px, var(--filete) 27px);
     background-size: 100% 28px;
     background-attachment: local;
     background-color: var(--tarjeta);
-    border: 1px solid var(--linea);
-    border-radius: 8px;
+    border: 1px solid var(--filete);
+    border-radius: var(--radio);
 }
 
 .vacio-texto {
@@ -110,9 +149,9 @@
 .form-entrada {
     margin: 10px 0 14px;
     padding: 14px;
-    background: var(--crema);
-    border: 1px solid var(--linea);
-    border-radius: 10px;
+    background: var(--fondo);
+    border: 1px solid var(--filete);
+    border-radius: var(--radio);
 }
 
 .campo-resumen {
@@ -120,24 +159,113 @@
     flex-direction: column;
     gap: 6px;
     margin: 12px 0;
-    font-size: 0.9rem;
+    font-size: var(--escala-sm);
     font-weight: 700;
     color: var(--tinta-suave);
 }
 
-.bloc-notas {
-    min-height: 220px;
-    max-height: 480px;
-    padding: 14px 16px;
-    font-size: 1rem;
-    line-height: 1.8;
-    resize: vertical;
-    background-image: repeating-linear-gradient(
-        to bottom,
-        var(--crema) 0,
-        var(--crema) calc(1.8em - 1px),
-        var(--linea) calc(1.8em - 1px),
-        var(--linea) 1.8em
-    );
-    background-attachment: local;
+/* ---------- Travesía activa (vista sin distracciones) ---------- */
+.travesia-activa {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: var(--velo-fuerte);
+    backdrop-filter: blur(8px);
+    animation: travesia-activa-entrada var(--mov-lento) var(--ease-editorial);
+}
+
+@keyframes travesia-activa-entrada {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.travesia-activa-contenido {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    max-width: 420px;
+    width: 100%;
+    padding: 32px 24px;
+    background: var(--tarjeta);
+    border: 1px solid var(--filete);
+    border-radius: var(--radio-lg);
+    box-shadow: 0 8px 32px var(--sombra-media);
+    text-align: center;
+}
+
+.cerrar-travesia-activa {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 10;
+}
+
+.travesia-portada,
+.travesia-portada-tipografica {
+    width: 140px;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--radio);
+    box-shadow: 0 4px 16px var(--sombra-media);
+}
+
+.travesia-portada-tipografica {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.travesia-titulo {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: var(--escala-lg);
+    line-height: 1.25;
+    color: var(--tinta);
+    max-width: 100%;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.travesia-autor {
+    margin: 0;
+    font-size: var(--escala-sm);
+    color: var(--tinta-suave);
+}
+
+.travesia-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.travesia-acciones .boton {
+    min-width: 160px;
+}
+
+.travesia-pista {
+    margin: 16px 0 0;
+    font-size: var(--escala-xs);
+    color: var(--tinta-suave);
+    font-style: italic;
+}
+
+@media (max-width: 480px) {
+    .travesia-activa-contenido {
+        padding: 24px 16px;
+    }
+    .travesia-portada,
+    .travesia-portada-tipografica {
+        width: 120px;
+    }
+    .travesia-titulo {
+        font-size: var(--escala-md);
+    }
 }

@@ -7,6 +7,7 @@
 @using Otium.Models
 @using Otium.Models.DTOs
 @using Otium.Services
+@using Otium.Components.Shared
 @inject IAmistadService Amistades
 @inject ILibroService Libros
 @inject AuthenticationStateProvider ProveedorAuth
@@ -51,7 +52,7 @@ else
                                 }
                                 else
                                 {
-                                    <span class="sin-portada-grande">@Iniciales(libro.Titulo)</span>
+                                    <CubiertaTipografica Titulo="@libro.Titulo" Autor="@libro.Autor" Semilla="@libro.Id" />
                                 }
                             </div>
                             <strong class="titulo-libro">@libro.Titulo</strong>

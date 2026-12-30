@@ -1,11 +1,31 @@
 ﻿@using Microsoft.AspNetCore.Components.Authorization
+@inject NavigationManager Navegacion
 
 <AuthorizeView>
     <Authorized>
-        <a href="Account/Manage">Mi cuenta</a>
+        <details class="menu-usuario">
+            <summary class="boton-icono menu-usuario-boton" aria-label="Menú de cuenta">
+                <Icono Nombre="cuenta" />
+                <span class="menu-usuario-etiqueta">Cuenta</span>
+            </summary>
+            <div class="menu-usuario-panel">
+                <span class="versalitas menu-usuario-titulo">Tu cuenta</span>
+                <a href="/Account/Manage">Mi cuenta</a>
+                <form action="/Account/Logout" method="post">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="ReturnUrl" value="@Navegacion.ToBaseRelativePath(Navegacion.Uri)" />
+                    <button type="submit" class="menu-usuario-salir">
+                        <Icono Nombre="salir" />
+                        <span>Cerrar sesión</span>
+                    </button>
+                </form>
+            </div>
+        </details>
     </Authorized>
     <NotAuthorized>
-        <a href="Account/Register">Crear cuenta</a>
-        <a href="Account/Login">Iniciar sesión</a>
+        <div class="menu-usuario-noauth">
+            <a class="boton secundario sm" href="/Account/Login">Iniciar sesión</a>
+            <a class="boton sm menu-usuario-registro" href="/Account/Register">Crear cuenta</a>
+        </div>
     </NotAuthorized>
 </AuthorizeView>

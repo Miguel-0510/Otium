@@ -1,0 +1,227 @@
+/* ==========================================================================
+   Otium · Capas de textura "Cuaderno impreso"
+   1. Grano (SVG feTurbulence)
+   2. Luz (radial-gradient con color-mix)
+   3. Marginalia (ornamento SVG por vista)
+   4. Filetes (animation-timeline: view)
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   Tokens de textura (ajustables por tema)
+   Valores aumentados para que la textura sea perceptible pero no invasiva.
+   --------------------------------------------------------------------------- */
+:root {
+  --grano-opacidad: 0.08;
+  --grano-tamano: 256px;
+  --luz-opacidad: 0.28;
+  --luz-radio: 60vmax;
+  --marginalia-opacidad: 0.06;
+  --filete-grosor: 1px;
+  --filete-color: var(--filete);
+}
+
+:root[data-theme="dark"] {
+  --grano-opacidad: 0.10;
+  --luz-opacidad: 0.22;
+  --marginalia-opacidad: 0.07;
+  --filete-color: var(--filete);
+}
+
+/* ---------------------------------------------------------------------------
+   1. GRANO — SVG feTurbulence en pseudo-elemento fijo
+   --------------------------------------------------------------------------- */
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("../assets/grain.svg");
+  background-size: var(--grano-tamano) var(--grano-tamano);
+  background-repeat: repeat;
+  opacity: var(--grano-opacidad);
+  /* No background-attachment: fixed; no animación del grano */
+}
+
+/* Reducir grano en móviles para rendimiento */
+@media (max-width: 699px) {
+  html::before {
+    background-size: 512px 512px;
+    opacity: calc(var(--grano-opacidad) * 0.6);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   2. LUZ — dos radial-gradient amplios (fallback sin color-mix para compatibilidad)
+   --------------------------------------------------------------------------- */
+html::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* Fallback: colores con opacidad directa usando rgb() y / */
+  background:
+    radial-gradient(
+      circle at 15% 10%,
+      rgb(from var(--verde) r g b / var(--luz-opacidad)),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 85% 90%,
+      rgb(from var(--oro-decorativo) r g b / calc(var(--luz-opacidad) * 0.7)),
+      transparent 50%
+    );
+  background-size: var(--luz-radio) var(--luz-radio);
+}
+
+/* Luz más tenue en móviles */
+@media (max-width: 699px) {
+  html::after {
+    --luz-opacidad: calc(var(--luz-opacidad) * 0.5);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   3. MARGINALIA — ornamento SVG por vista (máx 1)
+   --------------------------------------------------------------------------- */
+.marginalia {
+  position: absolute;
+  pointer-events: none;
+  aria-hidden: "true";
+  opacity: var(--marginalia-opacidad);
+  color: var(--oro-decorativo);
+  width: 120px;
+  height: 120px;
+  overflow: visible;
+}
+
+/* Posiciones por vista */
+.marginalia--estantes {
+  top: 2%;
+  right: 2%;
+  transform: rotate(-12deg);
+}
+
+.marginalia--diario {
+  bottom: 3%;
+  left: 2%;
+  transform: rotate(8deg);
+}
+
+.marginalia--glosario {
+  top: 3%;
+  left: 50%;
+  transform: translateX(-50%) rotate(3deg);
+}
+
+.marginalia--amigos {
+  bottom: 2%;
+  right: 3%;
+  transform: rotate(-5deg);
+}
+
+/* Ocultar en móvil */
+@media (max-width: 699px) {
+  .marginalia {
+    display: none;
+  }
+}
+
+/* Respeta prefers-reduced-motion para marginalia también */
+@media (prefers-reduced-motion: reduce) {
+  .marginalia {
+    opacity: calc(var(--marginalia-opacidad) * 0.4);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   4. FILETES — se dibujan con animation-timeline: view()
+   --------------------------------------------------------------------------- */
+.filete-scroll {
+  position: relative;
+  overflow: hidden;
+}
+
+.filete-scroll::before,
+.filete-scroll::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--filete-grosor);
+  background: var(--filete-color);
+  opacity: 0;
+}
+
+/* Superior */
+.filete-scroll::before {
+  top: 0;
+}
+
+/* Inferior */
+.filete-scroll::after {
+  bottom: 0;
+}
+
+/* Con soporte para Scroll-driven Animations */
+@supports (animation-timeline: view()) {
+  .filete-scroll::before,
+  .filete-scroll::after {
+    animation: filete-dibujar linear;
+    animation-timeline: view(block);
+    animation-range: entry 0% cover 30%;
+  }
+
+  @keyframes filete-dibujar {
+    from { opacity: 0; transform: scaleX(0); transform-origin: left; }
+    to   { opacity: 1; transform: scaleX(1); transform-origin: left; }
+  }
+}
+
+/* Sin soporte o prefers-reduced-motion: mostrar completos */
+@media (prefers-reduced-motion: reduce) {
+  .filete-scroll::before,
+  .filete-scroll::after {
+    animation: none !important;
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* Fallback para navegadores sin animation-timeline */
+@supports not (animation-timeline: view()) {
+  .filete-scroll::before,
+  .filete-scroll::after {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Aplicación automática de filete-scroll a contenedores con scroll
+   --------------------------------------------------------------------------- */
+.repisa,
+.portadas,
+.lista-glosario,
+.diario-entradas,
+.entradas-lectura,
+.glosario-drawer-contenido,
+.travesia-activa-contenido {
+  /* Estos contenedores ya tienen scroll interno, añaden filetes */
+}
+
+/* Clase utilitaria para añadir filetes a cualquier contenedor scrollable */
+.con-filetes {
+  /* Se usa con JS o añadiendo la clase manualmente */
+}
+
+/* ---------------------------------------------------------------------------
+   Respeto global a prefers-reduced-motion
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html::after {
+    /* Luz estática, sin animaciones implícitas */
+    transition: none;
+  }
+}

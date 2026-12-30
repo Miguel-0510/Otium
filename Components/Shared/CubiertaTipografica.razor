@@ -1,0 +1,58 @@
+@using System.Security.Cryptography
+
+<div class="cubierta-tipografica @ClaseAdicional" style="@EstiloCubierta">
+    <div class="cubierta-contenido">
+        <div class="cubierta-titulo">@Titulo</div>
+        <div class="cubierta-autor">@Autor</div>
+        <div class="cubierta-filete" aria-hidden="true"></div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string Titulo { get; set; } = "";
+
+    [Parameter]
+    public string Autor { get; set; } = "";
+
+    [Parameter]
+    public int Semilla { get; set; } = 0;
+
+    [Parameter]
+    public string? ClaseAdicional { get; set; }
+
+    private string EstiloCubierta => $"background-color: {ColorFondo}; color: {ColorTexto};";
+
+    private string ColorFondo => ColoresCubierta[indiceColor];
+
+    private string ColorTexto => ContrastarConFondo(ColorFondo) ? "#F3EAD7" : "#26231C";
+
+    private int indiceColor => Math.Abs(HashEstable(Titulo)) % ColoresCubierta.Length;
+
+    private static readonly string[] ColoresCubierta = new[]
+    {
+        "#1F5445", // verde
+        "#8C3F2B", // terracota
+        "#B8892B", // oro viejo
+        "#26231C", // tinta
+        "#3A5A3F"  // oliva
+    };
+
+    private static int HashEstable(string texto)
+    {
+        if (string.IsNullOrEmpty(texto)) return 0;
+        using var sha = SHA256.Create();
+        var bytes = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(texto));
+        return BitConverter.ToInt32(bytes, 0);
+    }
+
+    private static bool ContrastarConFondo(string hex)
+    {
+        var c = hex.TrimStart('#');
+        var r = int.Parse(c.Substring(0, 2), System.Globalization.NumberStyles.HexNumber);
+        var g = int.Parse(c.Substring(2, 2), System.Globalization.NumberStyles.HexNumber);
+        var b = int.Parse(c.Substring(4, 2), System.Globalization.NumberStyles.HexNumber);
+        var luminancia = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        return luminancia < 128;
+    }
+}

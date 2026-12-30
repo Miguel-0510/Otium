@@ -1,43 +1,39 @@
 @using Otium.Models
 
-<section class="ficha nuevo">
-    <h2>Nuevo libro</h2>
+<div class="campos">
+    <label>
+        Título
+        <input @bind="nuevoTitulo" @bind:event="oninput" placeholder="Escribe aquí el título del libro" />
+    </label>
+    <label>
+        Autor
+        <input @bind="nuevoAutor" @bind:event="oninput" placeholder="Escribe aquí el autor" />
+    </label>
+    <label>
+        Estante
+        <select @bind="nuevoEstante">
+            @foreach (var e in Enum.GetValues<Estante>())
+            {
+                <option value="@e">@Nombre(e)</option>
+            }
+        </select>
+    </label>
+</div>
 
-    <div class="campos">
-        <label>
-            Título
-            <input @bind="nuevoTitulo" @bind:event="oninput" placeholder="Escribe aquí el título del libro" />
-        </label>
-        <label>
-            Autor
-            <input @bind="nuevoAutor" @bind:event="oninput" placeholder="Escribe aquí el autor" />
-        </label>
-        <label>
-            Estante
-            <select @bind="nuevoEstante">
-                @foreach (var e in Enum.GetValues<Estante>())
-                {
-                    <option value="@e">@Nombre(e)</option>
-                }
-            </select>
-        </label>
-    </div>
+@if (nuevaPortada != "")
+{
+    <img class="miniatura" src="@nuevaPortada" alt="Portada elegida" />
+}
 
-    @if (nuevaPortada != "")
-    {
-        <img class="miniatura" src="@nuevaPortada" alt="Portada elegida" />
-    }
+@if (!string.IsNullOrEmpty(errorFormulario))
+{
+    <p class="error">@errorFormulario</p>
+}
 
-    @if (!string.IsNullOrEmpty(errorFormulario))
-    {
-        <p class="error">@errorFormulario</p>
-    }
-
-    <div class="acciones">
-        <button class="boton" @onclick="Guardar">Guardar libro</button>
-        <button class="boton secundario" @onclick="Cancelar">Cancelar</button>
-    </div>
-</section>
+<div class="acciones">
+    <button class="boton" @onclick="Guardar">Guardar libro</button>
+    <button class="boton secundario" @onclick="Cancelar">Cancelar</button>
+</div>
 
 @code {
     [Parameter]

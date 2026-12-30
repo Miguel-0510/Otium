@@ -1,0 +1,245 @@
+/* ==========================================================================
+   Otium · Sistema de diseño "Cuaderno de lector"
+   Tokens de color, tipografía, medidas y movimiento.
+   Los nombres antiguos (--crema, --esmeralda, ...) se conservan como alias
+   para no romper los estilos de página existentes.
+   ========================================================================== */
+
+:root {
+    color-scheme: light;
+
+    /* Papel y tinta — cálido, tono cuaderno */
+    --papel: #F3EAD7;
+    --fondo: var(--papel);
+    --tarjeta: #FBF5E8;
+    --tinta: #26231C;
+    --tinta-suave: #625C4E;
+
+    /* Acentos — verde oliva, oro viejo, terracota */
+    --verde: #1F5445;
+    --verde-hover: #2A6B58;
+    --verde-profundo: #164034;
+    --texto-sobre-verde: #F3EAD7;
+    --enlace: #1F5445;
+    --enlace-hover: #2A6B58;
+    --oro-texto: #765718;
+    --oro-decorativo: #B8892B;
+    --oro-claro: #D9B24C;
+    --terracota: #8C3F2B;
+    --filete: #DDCDA6;
+    --filete-fuerte: #C7B488;
+    --borde-control: #8F7C52;
+    --tinte: #E4E6D6;
+    --peligro: #9B2F22;
+    --peligro-hover: #7E251B;
+    --texto-sobre-peligro: #FBF5E8;
+
+    /* Lomos de la repisa (contraste >= 4,5:1 con --texto-sobre-verde) */
+    --lomo-1: #1F5445;
+    --lomo-2: #164034;
+    --lomo-3: #2A6B58;
+    --lomo-4: #7A3F30;
+
+    /* Superficies derivadas */
+    --superficie-elevada: #EFE9DA;
+    --linea: var(--filete);
+    --linea-elevada: var(--filete-fuerte);
+    --sombra-suave: rgba(38, 35, 28, 0.12);
+    --sombra-media: rgba(38, 35, 28, 0.22);
+    --velo: rgba(23, 21, 18, 0.42);
+    --velo-fuerte: rgba(23, 21, 18, 0.65);
+    --realce-claro: rgba(243, 234, 215, 0.14);
+
+    /* Retroalimentación */
+    --exito-texto: var(--verde);
+    --exito-fondo: #E4E6D6;
+    --exito-borde: #B9CDBF;
+    --error-texto: var(--peligro);
+    --error-fondo: #F6E1DA;
+    --error-borde: #D9A79B;
+    --aviso-texto: #6B4E16;
+    --aviso-fondo: #F3E7C9;
+    --aviso-borde: #D9BE7A;
+    --info-texto: var(--verde);
+    --info-fondo: #E4E6D6;
+    --info-borde: #B7C4B8;
+
+    /* Aliases heredados */
+    --crema: var(--fondo);
+    --esmeralda: var(--verde);
+    --esmeralda-claro: var(--verde-hover);
+    --esmeralda-profundo: var(--verde-profundo);
+    --dorado: var(--oro-decorativo);
+    --dorado-claro: var(--oro-decorativo);
+    --cabecera: var(--fondo);
+    --borde-cabecera: var(--filete);
+    --texto-cabecera: var(--tinta);
+    --texto-boton: var(--texto-sobre-verde);
+    --texto-sobre-dorado: var(--tinta);
+
+    /* Bootstrap (pantallas de cuenta) */
+    --bs-body-bg: var(--fondo);
+    --bs-body-color: var(--tinta);
+    --bs-border-color: var(--filete);
+    --bs-secondary-color: var(--tinta-suave);
+    --bs-emphasis-color: var(--tinta);
+    --bs-heading-color: var(--tinta);
+    --bs-link-color: var(--enlace);
+    --bs-link-hover-color: var(--enlace-hover);
+    --bs-focus-ring-color: var(--enlace);
+
+    /* Tipografía */
+    --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --sans: 'Alegreya Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --escala-xs: 0.8rem;
+    --escala-sm: 0.9rem;
+    --escala-base: 1rem;
+    --escala-md: 1.25rem;
+    --escala-lg: 1.6rem;
+    --escala-xl: 2.4rem;
+    --interlineado-lectura: 1.65;
+    --ancho-lectura: 68ch;
+
+    /* Medidas y radios */
+    --ancho-contenido: 1180px;
+    --gutter: clamp(16px, 4vw, 32px);
+    --radio-sm: 2px;
+    --radio: 4px;
+    --radio-lg: 6px;
+    --radio-pildora: 999px;
+    --borde-fino: 1px solid var(--filete);
+    --transicion-tema: 180ms ease;
+
+    /* Movimiento */
+    --mov-rapido: 160ms;
+    --mov-medio: 240ms;
+    --mov-lento: 300ms;
+    --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-resorte: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ==========================================================================
+   MODO OSCURO — "Cuaderno Nocturno"
+   Interpretación oscura de la paleta cálida del modo claro:
+   papel envejecido, tinta sépia, verde musgo, oro ámbar.
+   No azul, no gris neutro: la noche del lector sigue siendo cálida.
+   ========================================================================== */
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Papel y tinta — cuaderno envejecido bajo luz tenue */
+    --papel: #1A1612;
+    --tarjeta: #221D18;
+    --tinta: #F0E8DC;
+    --tinta-suave: #B8A890;
+
+    /* Acentos — verde musgo, oro ámbar, terracota apagada */
+    --verde: #3D6B45;
+    --verde-hover: #4A8555;
+    --verde-profundo: #2E4F33;
+    --texto-sobre-verde: #F5F0E8;
+    --enlace: #C8A858;
+    --enlace-hover: #D4B870;
+    --oro-texto: #D4A837;
+    --oro-decorativo: #C09028;
+    --oro-claro: #D4A837;
+    --terracota: #C87048;
+    --filete: #3D3328;
+    --filete-fuerte: #4A3E30;
+    --borde-control: #6B5A45;
+    --tinte: #2E2820;
+    --peligro: #D07858;
+    --peligro-hover: #C06042;
+    --texto-sobre-peligro: #1A1612;
+
+    /* Lomos de la repisa */
+    --lomo-1: #3D6B45;
+    --lomo-2: #2E4F33;
+    --lomo-3: #4A8555;
+    --lomo-4: #A05838;
+
+    /* Superficies derivadas */
+    --superficie-elevada: #2E261E;
+    --linea: var(--filete);
+    --linea-elevada: var(--filete-fuerte);
+    --sombra-suave: rgba(26, 22, 18, 0.35);
+    --sombra-media: rgba(26, 22, 18, 0.55);
+    --velo: rgba(26, 22, 18, 0.6);
+    --velo-fuerte: rgba(26, 22, 18, 0.78);
+    --realce-claro: rgba(240, 232, 220, 0.08);
+
+    /* Retroalimentación */
+    --exito-texto: #C8A858;
+    --exito-fondo: #2E2818;
+    --exito-borde: #453A1E;
+    --error-texto: #D07858;
+    --error-fondo: #301E16;
+    --error-borde: #553020;
+    --aviso-texto: #E8C547;
+    --aviso-fondo: #302818;
+    --aviso-borde: #504020;
+    --info-texto: #C8A858;
+    --info-fondo: #282218;
+    --info-borde: #3E3420;
+
+    /* Aliases heredados (compatibilidad) */
+    --crema: var(--fondo);
+    --esmeralda: var(--verde);
+    --esmeralda-claro: var(--verde-hover);
+    --esmeralda-profundo: var(--verde-profundo);
+    --dorado: var(--oro-decorativo);
+    --dorado-claro: var(--oro-decorativo);
+    --cabecera: var(--fondo);
+    --borde-cabecera: var(--filete);
+    --texto-cabecera: var(--tinta);
+    --texto-boton: var(--texto-sobre-verde);
+    --texto-sobre-dorado: var(--tinta);
+
+    /* Bootstrap (pantallas de cuenta) */
+    --bs-body-bg: var(--fondo);
+    --bs-body-color: var(--tinta);
+    --bs-border-color: var(--filete);
+    --bs-secondary-color: var(--tinta-suave);
+    --bs-emphasis-color: var(--tinta);
+    --bs-heading-color: var(--tinta);
+    --bs-link-color: var(--enlace);
+    --bs-link-hover-color: var(--enlace-hover);
+    --bs-focus-ring-color: var(--enlace);
+}
+
+/* ==========================================================================
+   Tipografía, medidas, movimiento — compartidos
+   ========================================================================== */
+
+:root,
+:root[data-theme="dark"] {
+    /* Tipografía */
+    --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --sans: 'Alegreya Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --escala-xs: 0.8rem;
+    --escala-sm: 0.9rem;
+    --escala-base: 1rem;
+    --escala-md: 1.25rem;
+    --escala-lg: 1.6rem;
+    --escala-xl: 2.4rem;
+    --interlineado-lectura: 1.65;
+    --ancho-lectura: 68ch;
+
+    /* Medidas y radios */
+    --ancho-contenido: 1180px;
+    --gutter: clamp(16px, 4vw, 32px);
+    --radio-sm: 2px;
+    --radio: 4px;
+    --radio-lg: 6px;
+    --radio-pildora: 999px;
+    --borde-fino: 1px solid var(--filete);
+    --transicion-tema: 180ms ease;
+
+    /* Movimiento */
+    --mov-rapido: 160ms;
+    --mov-medio: 240ms;
+    --mov-lento: 300ms;
+    --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-resorte: cubic-bezier(0.34, 1.56, 0.64, 1);
+}

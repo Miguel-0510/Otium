@@ -3,32 +3,50 @@
 @inject ILogger<BotonTema> Logger
 @implements IDisposable
 
-<button class="boton-tema" @onclick="Alternar" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro">
+<div class="boton-tema-contenedor">
+    <button class="boton-tema boton-icono" @onclick="Alternar"
+            title="@(esOscuro ? "Cambiar a tema claro" : "Cambiar a tema oscuro")"
+            aria-label="@(esOscuro ? "Cambiar a tema claro" : "Cambiar a tema oscuro")"
+            @ref="btnTema">
+        <Icono Nombre="@(esOscuro ? "sol" : "luna")" />
+    </button>
+
     @if (esOscuro)
     {
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-            <circle cx="12" cy="12" r="4.2" />
-            <line x1="12" y1="2.5" x2="12" y2="5" />
-            <line x1="12" y1="19" x2="12" y2="21.5" />
-            <line x1="2.5" y1="12" x2="5" y2="12" />
-            <line x1="19" y1="12" x2="21.5" y2="12" />
-            <line x1="5.3" y1="5.3" x2="7" y2="7" />
-            <line x1="17" y1="17" x2="18.7" y2="18.7" />
-            <line x1="5.3" y1="18.7" x2="7" y2="17" />
-            <line x1="17" y1="7" x2="18.7" y2="5.3" />
-        </svg>
+        <div class="tema-variantes-menu" role="menu" aria-label="Variantes de tema oscuro">
+            @foreach (var v in variantes)
+            {
+                <button class="tema-variante @(varianteActual == v.Id ? "activa" : "")"
+                        role="menuitemradio"
+                        aria-checked="@(varianteActual == v.Id)"
+                        @onclick="() => CambiarVariante(v.Id)"
+                        title="@v.Descripcion">
+                    <span class="tema-variante-color" style="background: @v.ColorMuestra"></span>
+                    <span class="tema-variante-nombre">@v.Nombre</span>
+                    @if (varianteActual == v.Id)
+                    {
+                        <Icono Nombre="comprobar" class="tema-variante-check" />
+                    }
+                </button>
+            }
+        </div>
     }
-    else
-    {
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z" />
-        </svg>
-    }
-</button>
+</div>
 
 @code {
     private bool esOscuro;
+    private string varianteActual = "classica";
+    private ElementReference btnTema;
     private EventHandler<Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs>? _controladorNavegacion;
+
+    private readonly (string Id, string Nombre, string Descripcion, string ColorMuestra)[] variantes = new[]
+    {
+        ("classica", "Clásica", "Verde oliva tradicional", "#2F6E5B"),
+        ("tinta-profunda", "Tinta Profunda", "Azul nocturno, alto contraste", "#1A7F6A"),
+        ("sepia-nocturna", "Sepia Nocturna", "Cálida, papel envejecido", "#3D6B45"),
+        ("grafito", "Grafito", "Neutro, minimalista", "#4CAF50"),
+        ("bosque", "Bosque", "Verde inmersivo", "#2E8B57")
+    };
 
     protected override void OnInitialized()
     {
@@ -62,6 +80,10 @@
         {
             var tema = await JS.InvokeAsync<string>("otiumTema.obtener");
             esOscuro = tema == "dark";
+            if (esOscuro)
+            {
+                varianteActual = await JS.InvokeAsync<string>("otiumTema.obtenerVariante") ?? "classica";
+            }
             StateHasChanged();
         }
         catch (Exception ex)
@@ -74,12 +96,34 @@
     {
         try
         {
+            var actual = esOscuro ? "dark" : "light";
             var nuevo = await JS.InvokeAsync<string>("otiumTema.alternar");
             esOscuro = nuevo == "dark";
+
+            // Animar wipe: direccion basada en el tema NUEVO
+            await JS.InvokeVoidAsync("otiumMotion.animarWipe", nuevo);
+
+            if (esOscuro)
+            {
+                varianteActual = await JS.InvokeAsync<string>("otiumTema.obtenerVariante") ?? "classica";
+            }
         }
         catch (Exception ex)
         {
             Logger.LogWarning(ex, "Error alternando el tema.");
+        }
+    }
+
+    private async Task CambiarVariante(string variante)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("otiumTema.establecerVariante", variante);
+            varianteActual = variante;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Error cambiando variante de tema.");
         }
     }
 

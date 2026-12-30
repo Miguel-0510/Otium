@@ -101,6 +101,40 @@ public class LibroService : ILibroService
         }
     }
 
+    public async Task<LibroDTO?> ObtenerAsync(
+        string usuarioId,
+        int libroId,
+        CancellationToken cancellationToken = default)
+    {
+        var cronometro = Stopwatch.StartNew();
+        try
+        {
+            await using var db = await _fabrica.CreateDbContextAsync(cancellationToken);
+
+            return await db.Libros
+                .Where(l => l.Id == libroId && l.UsuarioId == usuarioId)
+                .Select(l => new LibroDTO
+                {
+                    Id = l.Id,
+                    UsuarioId = l.UsuarioId,
+                    Titulo = l.Titulo,
+                    Autor = l.Autor,
+                    Estante = l.Estante,
+                    Puntuacion = l.Puntuacion,
+                    Resena = l.Resena,
+                    PortadaUrl = l.PortadaUrl,
+                    IdExterno = l.IdExterno
+                })
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+        finally
+        {
+            cronometro.Stop();
+            _logger.LogDebug("ObtenerAsync({UsuarioId}, libro={LibroId}) completado en {ElapsedMs} ms",
+                usuarioId, libroId, cronometro.ElapsedMilliseconds);
+        }
+    }
+
     public async Task<(bool Exito, string Mensaje, LibroDTO? Libro)> AgregarAsync(
         string usuarioId,
         LibroCrearDTO datos,

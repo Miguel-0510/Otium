@@ -1,0 +1,29 @@
+@* BlurText — Focus Reveal palabra a palabra con stagger
+   Genera un span por palabra con --i para animación CSS.
+   Incluye texto completo para lectores de pantalla (sr-only) y oculta fragmentos con aria-hidden.
+   No divide el DOM que controla Blazor después del render. *@
+
+<span class="blur-text" data-blur-text>
+    <span class="sr-only" aria-hidden="false">@Texto</span>
+    @foreach (var (palabra, i) in Palabras.Select((p, idx) => (p, idx)))
+    {
+        <span class="blur-word"
+              style="--i:@i; transition-delay: @(i * 40)ms;"
+              aria-hidden="true">
+            @palabra
+        </span>
+    }
+</span>
+
+@code {
+    [Parameter]
+    public string Texto { get; set; } = "";
+
+    [Parameter]
+    public int MaxPalabras { get; set; } = 200; // límite de seguridad
+
+    private string[] Palabras => Texto
+        .Split(new[] { ' ', '\t', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries)
+        .Take(MaxPalabras)
+        .ToArray();
+}

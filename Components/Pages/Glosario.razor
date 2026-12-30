@@ -9,6 +9,7 @@
 @using Otium.Services
 @inject IGlosarioService Servicio
 @inject AuthenticationStateProvider ProveedorAuth
+@inject IJSRuntime JS
 
 <PageTitle>Glosario | Otium</PageTitle>
 
@@ -21,7 +22,7 @@
     {
         <div class="contexto-libro">
             <span>Buscando en el contexto de «@libroContexto»</span>
-            <button class="quitar-contexto" title="Quitar contexto" @onclick="() => libroContexto = string.Empty">✕</button>
+            <button class="quitar-contexto" title="Quitar contexto" aria-label="Quitar contexto" @onclick="() => libroContexto = string.Empty">✕</button>
         </div>
     }
 
@@ -63,7 +64,7 @@
             @foreach (var p in palabras)
             {
                 var expandida = expandidas.Contains(p.Id);
-                <li>
+                <li @ref="@(itemRefs[p.Id])">
                     <div class="glosario-cabecera">
                         <button class="glosario-toggle" @onclick="() => Alternar(p.Id)">
                             <span class="travesia-flecha">@(expandida ? "▾" : "▸")</span>
@@ -112,6 +113,8 @@
     private bool buscando;
     private string mensaje = "";
     private bool exito;
+
+    private readonly Dictionary<int, ElementReference> itemRefs = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -193,6 +196,12 @@
     {
         if (await Servicio.EliminarAsync(usuarioId, p.Id))
         {
+            // Animar colapso antes de remover del DOM
+            if (itemRefs.TryGetValue(p.Id, out var elementRef))
+            {
+                await JS.InvokeVoidAsync("otiumMotion.animarDeleteCollapse", elementRef);
+                itemRefs.Remove(p.Id);
+            }
             palabras.Remove(p);
             expandidas.Remove(p.Id);
         }

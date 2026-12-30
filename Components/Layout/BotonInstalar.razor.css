@@ -1,0 +1,70 @@
+.boton-instalar {
+    color: var(--tinta);
+}
+
+.boton-instalar .icono {
+    width: 21px;
+    height: 21px;
+}
+
+.boton-instalar-texto {
+    font-size: var(--escala-sm);
+}
+
+.modal-fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: var(--velo);
+}
+
+.modal-caja {
+    width: 100%;
+    max-width: 360px;
+    padding: 24px;
+    color: var(--tinta);
+    background: var(--tarjeta);
+    border: 1px solid var(--filete);
+    border-radius: var(--radio-lg);
+    box-shadow: 0 14px 34px var(--sombra-media);
+    animation: otium-aparecer var(--mov-medio) var(--ease-editorial);
+}
+
+.modal-caja h3 {
+    margin-bottom: 12px;
+    font-family: var(--serif);
+    font-size: var(--escala-md);
+}
+
+.modal-caja p {
+    margin-bottom: 10px;
+    line-height: var(--interlineado-lectura);
+}
+
+.modal-caja ol {
+    margin: 0 0 18px;
+    padding-left: 20px;
+    line-height: 1.6;
+}
+
+.modal-caja .boton {
+    width: 100%;
+}
+
+@media (max-width: 960px) {
+    .boton-instalar-texto {
+        display: none;
+    }
+}
+
+@media (max-width: 699px) {
+    .boton-instalar {
+        padding: 6px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+}

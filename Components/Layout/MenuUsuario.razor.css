@@ -1,0 +1,125 @@
+.menu-usuario {
+    position: relative;
+}
+
+.menu-usuario-boton {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+}
+
+.menu-usuario-boton::-webkit-details-marker {
+    display: none;
+}
+
+.menu-usuario-boton .icono {
+    width: 22px;
+    height: 22px;
+}
+
+.menu-usuario-etiqueta {
+    font-size: var(--escala-sm);
+}
+
+.menu-usuario[open] .menu-usuario-boton {
+    color: var(--enlace);
+    background: var(--tinte);
+}
+
+.menu-usuario-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    min-width: 208px;
+    padding: 10px 8px 8px;
+    background: var(--tarjeta);
+    border: 1px solid var(--filete);
+    border-radius: var(--radio);
+    box-shadow: 0 10px 26px var(--sombra-media);
+}
+
+.menu-usuario-titulo {
+    padding: 4px 10px 8px;
+    border-bottom: 1px solid var(--filete);
+}
+
+.menu-usuario-panel a,
+.menu-usuario-salir {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--tinta);
+    text-align: left;
+    text-decoration: none;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radio);
+    cursor: pointer;
+}
+
+.menu-usuario-panel a:hover,
+.menu-usuario-salir:hover {
+    color: var(--enlace);
+    background: var(--tinte);
+}
+
+.menu-usuario-panel form {
+    margin: 0;
+}
+
+.menu-usuario-salir {
+    color: var(--peligro);
+}
+
+.menu-usuario-salir:hover {
+    color: var(--peligro);
+    background: var(--error-fondo);
+}
+
+.menu-usuario-salir .icono {
+    width: 18px;
+    height: 18px;
+}
+
+.menu-usuario-noauth {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.menu-usuario-noauth .boton {
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: var(--escala-sm);
+}
+
+@media (max-width: 960px) {
+    .menu-usuario-etiqueta {
+        display: none;
+    }
+
+    .menu-usuario-boton {
+        min-width: 44px;
+        padding: 6px;
+    }
+}
+
+@media (max-width: 699px) {
+    .menu-usuario-boton {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 520px) {
+    .menu-usuario-registro {
+        display: none;
+    }
+}

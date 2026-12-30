@@ -1,0 +1,185 @@
+/* ==========================================================================
+   Otium · Tipografía y base editorial
+   Newsreader para títulos, citas, definiciones y lomos.
+   Alegreya Sans para interfaz y formularios.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap');
+
+html {
+    font-size: 100%;
+    background-color: var(--fondo);
+}
+
+body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--fondo);
+    color: var(--tinta);
+    font-family: var(--sans);
+    font-size: var(--escala-base);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background-color var(--transicion-tema), color var(--transicion-tema);
+}
+
+/* Grano de papel: SVG fijo, discreto y sin interacción. */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    color: var(--tinta);
+}
+
+h1 {
+    font-size: clamp(1.9rem, 3.2vw + 1rem, var(--escala-xl));
+}
+
+h2 {
+    font-size: var(--escala-lg);
+}
+
+h3 {
+    font-size: var(--escala-md);
+}
+
+h4 {
+    font-size: var(--escala-base);
+}
+
+p {
+    margin: 0;
+}
+
+ul,
+ol {
+    margin-top: 0;
+}
+
+small,
+.texto-pequeno {
+    font-size: var(--escala-xs);
+}
+
+strong,
+b {
+    font-weight: 700;
+}
+
+a {
+    color: var(--enlace);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    transition: color var(--mov-rapido) ease;
+}
+
+a:hover {
+    color: var(--enlace-hover);
+}
+
+code,
+kbd,
+samp {
+    font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+    font-size: 0.9em;
+    color: var(--terracota);
+}
+
+pre {
+    overflow-x: auto;
+}
+
+img,
+svg {
+    max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+::selection {
+    background: var(--tinte);
+    color: var(--tinta);
+}
+
+:focus-visible {
+    outline: 2px solid var(--enlace);
+    outline-offset: 3px;
+}
+
+h1:focus {
+    outline: none;
+}
+
+/* Utilidades editoriales */
+.versalitas {
+    font-family: var(--sans);
+    font-size: var(--escala-xs);
+    font-weight: 700;
+    font-variant-caps: small-caps;
+    letter-spacing: 0.08em;
+    color: var(--tinta-suave);
+}
+
+.numero-editorial {
+    font-family: var(--serif);
+    font-size: var(--escala-sm);
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: 0.08em;
+    color: var(--oro-texto);
+}
+
+.texto-lectura {
+    max-width: var(--ancho-lectura);
+    font-family: var(--serif);
+    font-size: var(--escala-base);
+    line-height: var(--interlineado-lectura);
+}
+
+.cita {
+    margin: 0;
+    padding-left: 18px;
+    border-left: 2px solid var(--oro-decorativo);
+    font-family: var(--serif);
+    font-style: italic;
+    line-height: var(--interlineado-lectura);
+}
+
+.filete {
+    border: 0;
+    border-top: 1px solid var(--filete);
+    margin: 20px 0;
+}
+
+.filete-doble {
+    height: 5px;
+    margin: 20px 0;
+    border-top: 1px solid var(--filete);
+    border-bottom: 1px solid var(--filete);
+}

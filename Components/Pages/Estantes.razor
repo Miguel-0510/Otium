@@ -98,34 +98,52 @@
 
         @if (seleccionado is LibroDTO libroActual)
         {
-            <button class="boton-travesias boton-glosario" @onclick="() => IrAGlosario(libroActual.Titulo)">
-                Buscar palabra desconocida
-            </button>
-        }
-
-        <EditorResena Libro="@seleccionado"
-                      UsuarioId="@usuarioId"
-                      Entradas="entradasLectura"
-                      OnGuardarReseña="OnGuardarReseña"
-                      OnAñadirTravesía="OnAñadirTravesía"
-                      OnQuitarTravesía="OnQuitarTravesía" />
-
-        <h3>Quitar</h3>
-        @if (!confirmandoQuitar)
-        {
-            <button class="boton secundario" @onclick="() => confirmandoQuitar = true">Quitar del diario</button>
-        }
-        else
-        {
-            <p class="error">¿Seguro que quieres quitar este libro? No se puede deshacer.</p>
-            <div class="acciones">
-                <button class="boton peligro" @onclick="OnQuitarLibro">Sí, quitar</button>
-                <button class="boton secundario" @onclick="() => confirmandoQuitar = false">Cancelar</button>
+            <div class="acciones-rapidas" role="group" aria-label="Acciones rápidas de lectura">
+                <button type="button" class="boton secundario sm" @onclick="AbrirTravesia">
+                    <Icono Nombre="paginas" />
+                    Registrar páginas
+                </button>
+                <button type="button" class="boton secundario sm" @onclick="AbrirResena">
+                    <Icono Nombre="resena" />
+                    Escribir reseña
+                </button>
+                <button type="button" class="boton secundario sm" @onclick="() => AbrirGlosarioDrawer(libroActual.Titulo)">
+                    <Icono Nombre="glosario" />
+                    Buscar palabra
+                </button>
             </div>
+
+            <EditorResena @ref="editorResena"
+                          Libro="@seleccionado"
+                          UsuarioId="@usuarioId"
+                          Entradas="entradasLectura"
+                          OnGuardarReseña="OnGuardarReseña"
+                          OnAñadirTravesía="OnAñadirTravesía"
+                          OnQuitarTravesía="OnQuitarTravesía"
+                          PaginaTotalLibro="0" />
+
+            <h3>Quitar</h3>
+            @if (!confirmandoQuitar)
+            {
+                <button class="boton secundario" @onclick="() => confirmandoQuitar = true">Quitar del diario</button>
+            }
+            else
+            {
+                <p class="error">¿Seguro que quieres quitar este libro? No se puede deshacer.</p>
+                <div class="acciones">
+                    <button class="boton peligro" @onclick="OnQuitarLibro">Sí, quitar</button>
+                    <button class="boton secundario" @onclick="() => confirmandoQuitar = false">Cancelar</button>
+                </div>
+            }
         }
     </section>
 
 </div>
+
+<GlosarioDrawer @ref="glosarioDrawer"
+                Abierto="@glosarioDrawerAbierto"
+                AbiertoChanged="@(v => glosarioDrawerAbierto = v)"
+                LibroContextoInicial="@glosarioDrawerLibro" />
 
 @code {
     private string usuarioId = "";
@@ -148,6 +166,10 @@
     private string errorEntrada = "";
     private HashSet<int> entradasExpandidas = new();
     private List<EntradaLectura> entradasLectura = new();
+    private EditorResena? editorResena;
+private GlosarioDrawer? glosarioDrawer;
+private bool glosarioDrawerAbierto;
+private string? glosarioDrawerLibro;
 
     protected override async Task OnInitializedAsync()
     {
@@ -161,7 +183,9 @@
     private async Task Elegir(LibroDTO? libro)
     {
         seleccionado = libro;
+        confirmandoQuitar = false;
         entradasExpandidas = new();
+        editorResena?.Reiniciar();
 
         entradasLectura = libro is not null
             ? await ServicioEntradas.ObtenerDeLibroAsync(usuarioId, libro.Id)
@@ -239,6 +263,16 @@
     {
         Navegacion.NavigateTo($"/glosario?libro={System.Web.HttpUtility.UrlEncode(titulo)}");
     }
+
+    private void AbrirGlosarioDrawer(string titulo)
+    {
+        glosarioDrawerLibro = titulo;
+        glosarioDrawerAbierto = true;
+    }
+
+    private void AbrirTravesia() => editorResena?.IniciarTravesiaActiva();
+
+    private void AbrirResena() => editorResena?.AbrirResena();
 
     private async Task CambiarEstante(Estante destino)
     {
@@ -360,6 +394,7 @@
         }
 
         entradasLectura.Add(entrada);
+        editorResena?.ActualizarPaginaActual(entrada.PaginaFin ?? 0);
     }
 
     private async Task OnQuitarTravesía(int entradaId)
