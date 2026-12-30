@@ -20,3 +20,18 @@ body { background: transparent; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .ficha:hover { translate: 0 -4px; box-shadow: 0 2px 3px rgb(60 40 10/.2), 0 24px 48px rgb(60 40 10/.24); }
 }
+
+/* menos distancia entre la mesa y las hojas */
+:root:not([data-theme="dark"]) {
+    --mesa: #EDE3CC;
+    --relieve: .28;
+    --hoja: #F5EDDA;
+    --tarjeta: #F5EDDA;
+}
+
+/* las hojas también son papel: grano fino, borde y sombra suave */
+:root:not([data-theme="dark"]) body .ficha.ficha,
+:root:not([data-theme="dark"]) body .repisa.repisa {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+    box-shadow: 0 0 0 1px var(--filete), 0 1px 2px rgb(60 40 10 / .10), 0 10px 26px rgb(60 40 10 / .09);
+}

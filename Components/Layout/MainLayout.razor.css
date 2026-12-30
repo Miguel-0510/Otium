@@ -382,6 +382,40 @@
     height: 18px;
 }
 
+/* ---------- Luz sobre la línea de la cabecera ---------- */
+.nav-luz {
+    position: absolute;
+    bottom: -1px; /* encima del borde de 1px */
+    left: 0;
+    width: 84px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--enlace) 35%, var(--enlace) 65%, transparent);
+    opacity: 0;
+    transform: translateX(calc(var(--x, 0px) - 50%));
+    transition: opacity var(--mov-rapido) ease;
+}
+
+/* resplandor suave que sube desde la línea */
+.nav-luz::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 14px;
+    background: radial-gradient(50% 100% at 50% 100%, color-mix(in srgb, var(--enlace) 34%, transparent), transparent);
+}
+
+.nav-luz.visible {
+    opacity: 1;
+    transition: transform .42s cubic-bezier(.3, 1.25, .5, 1), opacity var(--mov-rapido) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-luz.visible { transition: none; }
+}
+
 .menu-utilidades {
     display: flex;
     align-items: center;
