@@ -4,7 +4,7 @@
 // No llama a stopPropagation ni preventDefault: el evento burbujea a Blazor.
 document.addEventListener('click', e => {
   // Si el clic es dentro de un botón interactivo de la ficha o del libro abierto, no tocar el FLIP.
-  if (e.target.closest?.('.estrella, .pestana, .boton, .libro-cerrar, .acciones-rapidas, .libro-opcion, .libro-quitar, .libro-estrella, .libro-campo, .libro-textarea, .libro-aviso, .libro-error, .libro-confirmacion')) {
+  if (e.target.closest?.('.estrella, .pestana, .boton, .boton-tema, .boton-icono, .boton-instalar, .libro-cerrar, .acciones-rapidas, .libro-opcion, .libro-quitar, .libro-estrella, .libro-campo, .libro-textarea, .libro-aviso, .libro-error, .libro-confirmacion, [data-dock-item]')) {
     return;
   }
   const pulsado = e.target.closest?.('.tarjeta-libro, .lomo')
