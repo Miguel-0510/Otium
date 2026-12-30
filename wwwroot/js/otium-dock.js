@@ -54,6 +54,11 @@ function tick(now) {
     items.forEach((item, n) => {
       const x = before + extra[n] / 2 - total / 2;
       before += extra[n];
+      if (dock.dataset.dock === 'icono') { // solo crece el icono: el botón y el subtítulo no se mueven
+        const icono = item.querySelector('.icono');
+        if (icono) icono.style.transform = item._s === 1 ? '' : `scale(${item._s.toFixed(3)})`;
+        return;
+      }
       const y = item.classList.contains('activo') ? -4 : 0;
       item.style.transform = item._s === 1 && !x && !y ? ''
         : `translate(${x.toFixed(2)}px, ${y}px) scale(${item._s.toFixed(3)})`;

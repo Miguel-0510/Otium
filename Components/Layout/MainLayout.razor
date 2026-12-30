@@ -15,22 +15,22 @@
             <span class="marca-lema">el arte de leer sin prisa</span>
         </a>
 
-        <nav class="menu-principal" aria-label="Secciones principales" data-dock>
+        <nav class="menu-principal" aria-label="Secciones principales" data-dock="icono" data-dock-max="1.4">
             <AuthorizeView>
                 <Authorized>
-                    <EnlaceNav Href="/estantes" Prefijos="/,/estantes" Clase="enlace-nav" data-dock-item title="Mis estantes">
+                    <EnlaceNav Href="/estantes" Prefijos="/,/estantes" Clase="enlace-nav" data-dock-item>
                         <Icono Nombre="estantes" />
                         <span class="enlace-nav-subtitulo">Estantes</span>
                     </EnlaceNav>
-                    <EnlaceNav Href="/diario" Clase="enlace-nav" data-dock-item title="Diario">
+                    <EnlaceNav Href="/diario" Clase="enlace-nav" data-dock-item>
                         <Icono Nombre="diario" />
                         <span class="enlace-nav-subtitulo">Diario</span>
                     </EnlaceNav>
-                    <EnlaceNav Href="/glosario" Clase="enlace-nav" data-dock-item title="Glosario">
+                    <EnlaceNav Href="/glosario" Clase="enlace-nav" data-dock-item>
                         <Icono Nombre="glosario" />
                         <span class="enlace-nav-subtitulo">Glosario</span>
                     </EnlaceNav>
-                    <EnlaceNav Href="/amigos" Clase="enlace-nav" data-dock-item title="Amigos">
+                    <EnlaceNav Href="/amigos" Clase="enlace-nav" data-dock-item>
                         <Icono Nombre="amigos" />
                         <span class="enlace-nav-subtitulo">Amigos</span>
                     </EnlaceNav>
@@ -44,6 +44,7 @@
             <BotonInstalar @rendermode="InteractiveServer" />
         </div>
     </div>
+    <span class="nav-luz" aria-hidden="true" data-permanent></span>
 </header>
 
 <AuthorizeView>

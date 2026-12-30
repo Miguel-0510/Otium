@@ -76,6 +76,7 @@
     white-space: nowrap;
 }
 
+/* ---------- Navegación principal ---------- */
 .menu-principal {
     display: flex;
     align-items: center;
@@ -84,111 +85,74 @@
     margin-right: 24px;
 }
 
-.menu-principal ::deep .enlace-nav {
+/* Cada botón mide 44x44, igual que el de tema y el de instalar */
+.menu-principal ::deep .enlace-nav,
+.menu-principal ::deep .menu-usuario-resumen {
     position: relative;
-    display: inline-flex;
-    flex-direction: column;
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 2px;
     width: 44px;
     height: 44px;
     min-height: 0;
-    padding: 4px 0;
-    font-weight: 600;
+    padding: 0;
     color: var(--tinta);
     text-decoration: none;
-    border-radius: var(--radio);
+    cursor: pointer;
+    list-style: none;
     transition: color var(--mov-rapido) ease;
-    transform-origin: top center;
 }
 
-.menu-principal ::deep .enlace-nav .icono {
-    width: 24px;
-    height: 24px;
+.menu-principal ::deep .menu-usuario-resumen::-webkit-details-marker {
+    display: none;
+}
+
+.menu-principal ::deep .enlace-nav .icono,
+.menu-principal ::deep .menu-usuario-resumen .icono {
+    width: 22px;
+    height: 22px;
     flex: none;
+    transform-origin: center;
 }
 
+/* El subtítulo flota bajo el icono: no empuja nada */
 .menu-principal ::deep .enlace-nav-subtitulo {
+    position: absolute;
+    top: 38px;
+    left: 50%;
     font-size: var(--escala-xs);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1;
-    color: var(--tinta-suave);
     white-space: nowrap;
+    pointer-events: none;
     opacity: 0;
-    transform: translateY(2px);
+    transform: translate(-50%, -3px);
     transition: opacity var(--mov-rapido) ease, transform var(--mov-rapido) ease;
 }
 
-.menu-principal ::deep .enlace-nav:hover .enlace-nav-subtitulo,
-.menu-principal ::deep .enlace-nav:focus-visible .enlace-nav-subtitulo,
+.menu-principal ::deep [data-dock-item]:hover .enlace-nav-subtitulo,
+.menu-principal ::deep [data-dock-item]:focus-within .enlace-nav-subtitulo,
 .menu-principal ::deep .enlace-nav.activo .enlace-nav-subtitulo {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate(-50%, 0);
 }
 
 .menu-principal ::deep .enlace-nav:hover,
 .menu-principal ::deep .enlace-nav:focus-visible,
-.menu-principal ::deep .enlace-nav.activo {
+.menu-principal ::deep .enlace-nav.activo,
+.menu-principal ::deep [data-dock-item]:hover .menu-usuario-resumen {
     color: var(--enlace);
 }
 
-/* Sección activa: más grande y elevada (4px arriba) */
-.menu-principal ::deep .enlace-nav.activo {
-    transform: scale(1.15) translateY(-4px);
-    z-index: 10;
+/* Sin caja dorada alrededor: la luz vive en la línea */
+.menu-principal ::deep [data-dock-item][data-dock-near] {
+    border-color: transparent;
+    box-shadow: none;
 }
 
-/* Subrayado en la sección activa */
-.menu-principal ::deep .enlace-nav.activo::after {
-    content: "";
-    position: absolute;
-    left: 8px;
-    right: 8px;
-    bottom: 2px;
-    height: 2px;
-    background: currentColor;
-    transform: scaleX(1);
-    transform-origin: left center;
-}
-
-/* Reducir movimiento / táctil: sin animación, solo estado estático */
-@media (prefers-reduced-motion: reduce) {
-    .menu-principal ::deep .enlace-nav {
-        transition: none;
-    }
-    .menu-principal ::deep .enlace-nav.activo {
-        transform: translateY(-4px);
-    }
-}
-
-@media (pointer: coarse) {
-    .menu-principal ::deep .enlace-nav {
-        transition: none;
-    }
-    .menu-principal ::deep .enlace-nav.activo {
-        transform: translateY(-4px);
-    }
-}
-
-/* Usuario en la barra principal - mismo estilo que otros enlaces */
+/* ---------- Menú de cuenta ---------- */
 .menu-principal ::deep .menu-usuario-enlace-nav {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    width: 44px;
-    height: 44px;
-    min-height: 0;
-    padding: 2px 0;
-    font-weight: 600;
-    color: var(--tinta);
-    text-decoration: none;
-    border-radius: var(--radio);
-    transition: color var(--mov-rapido) ease;
-    transform-origin: top center;
 }
 
 .menu-principal ::deep .menu-usuario-enlace-nav .enlace-nav {
