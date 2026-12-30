@@ -241,3 +241,7 @@ export function limpiar() {
   focoPrevio = null;
   onCerradoCallback = null;
 }
+
+if (typeof window !== 'undefined') {
+  window.otiumLibro = { inicializar, abrir, cerrar, limpiar };
+}

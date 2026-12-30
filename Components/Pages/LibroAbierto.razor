@@ -19,7 +19,7 @@
     <div class="libro-3d" role="dialog" aria-modal="true" aria-label="@(Libro?.Titulo ?? "Libro")">
         <!-- Tapa frontal (portada) -->
         <div class="libro-tapa libro-portada" aria-hidden="true">
-            @if (Libro?.PortadaUrl != "")
+            @if (!string.IsNullOrEmpty(Libro?.PortadaUrl))
             {
                 <img src="@Libro.PortadaUrl" alt="" loading="eager" />
             }

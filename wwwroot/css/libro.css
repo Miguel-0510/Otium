@@ -10,15 +10,15 @@
     align-items: center;
     justify-content: center;
     padding: 1rem;
-    perspective: 1200px;
+    perspective: 1400px;
     perspective-origin: center center;
 }
 
 .libro-fondo {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(6px);
     animation: fondo-aparecer 200ms ease forwards;
 }
 
@@ -30,11 +30,21 @@
 .libro-3d {
     position: relative;
     width: 100%;
-    max-width: 900px;
-    aspect-ratio: 4/3;
+    max-width: 960px;
+    aspect-ratio: 3/2;
     transform-style: preserve-3d;
     transform-origin: center center;
     will-change: transform;
+}
+
+/* Textura de papel sutil para páginas */
+.libro-3d .libro-pagina::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    border-radius: inherit;
 }
 
 /* Estados base (cerrado) */
@@ -44,8 +54,10 @@
     transform-origin: left center;
     transform: rotateY(-90deg);
     backface-visibility: hidden;
-    border-radius: 4px 0 0 4px;
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3);
+    border-radius: 6px 0 0 6px;
+    box-shadow: 
+        8px 0 32px rgba(0, 0, 0, 0.4),
+        inset -1px 0 0 rgba(255,255,255,0.1);
     background: var(--fondo-tarjeta, #fff);
     display: flex;
     align-items: center;
@@ -64,35 +76,39 @@
     left: 0;
     top: 0;
     bottom: 0;
-    width: 48px;
+    width: 56px;
     transform-origin: left center;
-    transform: rotateY(90deg) translateZ(-24px);
+    transform: rotateY(90deg) translateZ(-28px);
     backface-visibility: hidden;
-    background: linear-gradient(90deg, var(--tinta), var(--tinta-suave));
+    background: linear-gradient(90deg, var(--tinta) 0%, var(--tinta-suave) 50%, var(--tinta) 100%);
     color: var(--fondo);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 1rem 0;
+    padding: 1.5rem 0;
     writing-mode: vertical-rl;
     text-orientation: mixed;
-    border-radius: 0 4px 4px 0;
-    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.2);
+    border-radius: 0 6px 6px 0;
+    box-shadow: 
+        -6px 0 24px rgba(0, 0, 0, 0.3),
+        inset 1px 0 0 rgba(255,255,255,0.1);
+    border-left: 1px solid rgba(255,255,255,0.15);
 }
 
 .libro-3d .lomo-titulo {
-    font: 600 0.9rem/1.2 var(--fuente-titulo);
+    font: 600 0.95rem/1.25 var(--fuente-titulo);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-height: 70%;
+    max-height: 65%;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
 }
 
 .libro-3d .lomo-autor {
-    font: 400 0.7rem/1.2 var(--fuente-ui);
-    opacity: 0.8;
+    font: 400 0.75rem/1.2 var(--fuente-ui);
+    opacity: 0.85;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -108,13 +124,16 @@
     position: absolute;
     inset: 0;
     background: var(--fondo);
-    border-radius: 0 4px 4px 0;
-    box-shadow: inset 4px 0 16px rgba(0, 0, 0, 0.08), inset -4px 0 8px rgba(0, 0, 0, 0.04);
+    border-radius: 0 6px 6px 0;
+    box-shadow: 
+        inset 6px 0 24px rgba(0, 0, 0, 0.1),
+        inset -2px 0 8px rgba(0, 0, 0, 0.05),
+        0 2px 8px rgba(0,0,0,0.08);
     transform-origin: left center;
     transform: rotateY(90deg);
     backface-visibility: hidden;
     overflow-y: auto;
-    padding: 2rem;
+    padding: 2.5rem;
     display: flex;
     flex-direction: column;
 }
@@ -125,12 +144,16 @@
 
 .libro-3d .libro-pagina.derecha {
     z-index: 5;
+    box-shadow: 
+        inset -6px 0 24px rgba(0, 0, 0, 0.1),
+        inset 2px 0 8px rgba(0, 0, 0, 0.05),
+        0 2px 8px rgba(0,0,0,0.08);
 }
 
 .libro-3d .libro-tapas {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent 48px, rgba(0,0,0,0.06) 48px, rgba(0,0,0,0.06) 52px, transparent 52px);
+    background: linear-gradient(90deg, transparent 56px, rgba(0,0,0,0.08) 56px, rgba(0,0,0,0.08) 60px, transparent 60px);
     opacity: 0;
     pointer-events: none;
 }
@@ -228,8 +251,10 @@
 /* Estado ABIERTO (después de limpiar transforms 3D) */
 .libro-3d.abierto .libro-portada {
     transform: rotateY(0deg);
-    border-radius: 0 4px 4px 0;
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+    border-radius: 0 6px 6px 0;
+    box-shadow: 
+        6px 0 24px rgba(0, 0, 0, 0.15),
+        inset -1px 0 0 rgba(255,255,255,0.1);
 }
 
 .libro-3d.abierto .libro-lomo {
@@ -253,17 +278,25 @@
 .libro-3d.abierto .lomo-titulo,
 .libro-3d.abierto .lomo-autor {
     writing-mode: horizontal-tb;
+    text-shadow: none;
 }
 
 .libro-3d.abierto .libro-pagina.izquierda {
     transform: rotateY(0deg);
-    border-radius: 0 4px 4px 0;
+    border-radius: 0 6px 6px 0;
+    box-shadow: 
+        inset 6px 0 24px rgba(0, 0, 0, 0.08),
+        inset -2px 0 8px rgba(0, 0, 0, 0.04),
+        0 2px 8px rgba(0,0,0,0.06);
 }
 
 .libro-3d.abierto .libro-pagina.derecha {
     transform: rotateY(0deg);
-    border-radius: 0 4px 4px 0;
-    box-shadow: inset -4px 0 16px rgba(0, 0, 0, 0.08), inset 4px 0 8px rgba(0, 0, 0, 0.04);
+    border-radius: 0 6px 6px 0;
+    box-shadow: 
+        inset -6px 0 24px rgba(0, 0, 0, 0.08),
+        inset 2px 0 8px rgba(0, 0, 0, 0.04),
+        0 2px 8px rgba(0,0,0,0.06);
 }
 
 .libro-3d.abierto .libro-tapas {
@@ -383,6 +416,29 @@
         max-width: none;
         aspect-ratio: auto;
         height: 100dvh;
+        border-radius: 0;
+    }
+
+    .libro-3d .libro-portada {
+        border-radius: 0;
+    }
+
+    .libro-3d .libro-lomo {
+        display: none; /* ocultar lomo en móvil */
+    }
+
+    .libro-3d .libro-pagina {
+        border-radius: 0;
+        padding: 1.5rem;
+        padding-bottom: 5rem;
+    }
+
+    .libro-3d.abierto .libro-portada {
+        border-radius: 0;
+    }
+
+    .libro-3d.abierto .libro-pagina.izquierda,
+    .libro-3d.abierto .libro-pagina.derecha {
         border-radius: 0;
     }
 
