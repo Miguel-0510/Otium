@@ -20,16 +20,21 @@
                 <Authorized>
                     <EnlaceNav Href="/estantes" Prefijos="/,/estantes" Clase="enlace-nav" data-dock-item title="Mis estantes">
                         <Icono Nombre="estantes" />
+                        <span class="enlace-nav-subtitulo">Estantes</span>
                     </EnlaceNav>
                     <EnlaceNav Href="/diario" Clase="enlace-nav" data-dock-item title="Diario">
                         <Icono Nombre="diario" />
+                        <span class="enlace-nav-subtitulo">Diario</span>
                     </EnlaceNav>
                     <EnlaceNav Href="/glosario" Clase="enlace-nav" data-dock-item title="Glosario">
                         <Icono Nombre="glosario" />
+                        <span class="enlace-nav-subtitulo">Glosario</span>
                     </EnlaceNav>
                     <EnlaceNav Href="/amigos" Clase="enlace-nav" data-dock-item title="Amigos">
                         <Icono Nombre="amigos" />
+                        <span class="enlace-nav-subtitulo">Amigos</span>
                     </EnlaceNav>
+                    <MenuUsuario />
                 </Authorized>
             </AuthorizeView>
         </nav>
@@ -37,7 +42,6 @@
         <div class="menu-utilidades">
             <BotonTema @rendermode="InteractiveServer" />
             <BotonInstalar @rendermode="InteractiveServer" />
-            <MenuUsuario />
         </div>
     </div>
 </header>
