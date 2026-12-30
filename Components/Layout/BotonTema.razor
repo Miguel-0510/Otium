@@ -7,7 +7,16 @@
     <button class="boton-tema boton-icono" @onclick="Alternar"
             title="@(esOscuro ? "Cambiar a tema claro" : "Cambiar a tema oscuro")"
             aria-label="@(esOscuro ? "Cambiar a tema claro" : "Cambiar a tema oscuro")">
-        <Icono Nombre="@(esOscuro ? "sol" : "luna")" />
+        <svg class="astro" viewBox="0 0 24 24" aria-hidden="true">
+            <mask id="astro-mordida">
+                <rect width="24" height="24" fill="#fff" />
+                <circle class="astro-sombra" cx="17" cy="7" r="7" fill="#000" />
+            </mask>
+            <circle class="astro-disco" cx="12" cy="12" r="9" fill="currentColor" mask="url(#astro-mordida)" />
+            <g class="astro-rayos" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+            </g>
+        </svg>
     </button>
 </div>
 
