@@ -16,52 +16,56 @@
 
     @if (vista == "lomos")
     {
-        <div class="repisa repisa-multi">
-            @foreach (var libro in Libros.Where(l => l.Estante == EstanteActual))
-            {
-                <button class="lomo @(libro == LibroSeleccionado ? "elegido" : "")"
-                        aria-label="@libro.Titulo"
-                        @onclick="() => SeleccionarLibro(libro)"
-                        data-portada="@libro.Id"
-                        data-titulo="@libro.Id">
-                    <span>@libro.Titulo</span>
-                </button>
-            }
+        <div class="vista-fundido" @key="@("lomos")">
+            <div class="repisa repisa-multi">
+                @foreach (var libro in Libros.Where(l => l.Estante == EstanteActual))
+                {
+                    <button class="lomo @(libro == LibroSeleccionado ? "elegido" : "")"
+                            aria-label="@libro.Titulo"
+                            @onclick="() => SeleccionarLibro(libro)"
+                            data-portada="@libro.Id"
+                            data-titulo="@libro.Id">
+                        <span>@libro.Titulo</span>
+                    </button>
+                }
 
-            @if (!Libros.Any(l => l.Estante == EstanteActual))
-            {
-                <p class="vacio">Este estante está vacío. Añade un libro para empezar.</p>
-            }
+                @if (!Libros.Any(l => l.Estante == EstanteActual))
+                {
+                    <p class="vacio">Este estante está vacío. Añade un libro para empezar.</p>
+                }
+            </div>
         </div>
     }
     else
     {
-        <div class="portadas portadas-multi">
-            @foreach (var libro in Libros.Where(l => l.Estante == EstanteActual))
-            {
-                <button class="tarjeta-libro @(libro == LibroSeleccionado ? "elegido" : "")"
-                        aria-label="@libro.Titulo"
-                        @onclick="() => SeleccionarLibro(libro)"
-                        data-portada="@libro.Id"
-                        data-titulo="@libro.Id">
-                    <span class="caratula">
-                        @if (libro.PortadaUrl != "")
-                        {
-                            <img src="@libro.PortadaUrl" alt="" loading="lazy" />
-                        }
-                        else
-                        {
-                            <CubiertaTipografica Titulo="@libro.Titulo" Autor="@libro.Autor" Semilla="@libro.Id" />
-                        }
-                    </span>
-                    <span class="titulo-tarjeta">@libro.Titulo</span>
-                </button>
-            }
+        <div class="vista-fundido" @key="@("portadas")">
+            <div class="portadas portadas-multi">
+                @foreach (var libro in Libros.Where(l => l.Estante == EstanteActual))
+                {
+                    <button class="tarjeta-libro @(libro == LibroSeleccionado ? "elegido" : "")"
+                            aria-label="@libro.Titulo"
+                            @onclick="() => SeleccionarLibro(libro)"
+                            data-portada="@libro.Id"
+                            data-titulo="@libro.Id">
+                        <span class="caratula">
+                            @if (libro.PortadaUrl != "")
+                            {
+                                <img src="@libro.PortadaUrl" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                <CubiertaTipografica Titulo="@libro.Titulo" Autor="@libro.Autor" Semilla="@libro.Id" />
+                            }
+                        </span>
+                        <span class="titulo-tarjeta">@libro.Titulo</span>
+                    </button>
+                }
 
-            @if (!Libros.Any(l => l.Estante == EstanteActual))
-            {
-                <p class="vacio">Este estante está vacío. Añade un libro para empezar.</p>
-            }
+                @if (!Libros.Any(l => l.Estante == EstanteActual))
+                {
+                    <p class="vacio">Este estante está vacío. Añade un libro para empezar.</p>
+                }
+            </div>
         </div>
     }
 </div>

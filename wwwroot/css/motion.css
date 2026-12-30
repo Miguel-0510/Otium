@@ -249,3 +249,33 @@ li[data-fila] { position: relative; }
     .astro, .astro * { transition: none !important; }
 }
 .boton-tema { transition: color 200ms ease 80ms; }
+
+/* ==========================================================================
+   FASE 6: MAGNIFICATION EN BOTONES Y CROSSFADE
+   ========================================================================== */
+
+/* Magnification en botones (solo hover/focus, sin data-dock-item ni boton-tema) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(button, .boton, .pestana, .boton-cuenta, .estrella):not([data-dock-item], .boton-tema) {
+    transition: scale 260ms cubic-bezier(.34, 1.56, .64, 1), color 200ms, background-color 200ms;
+  }
+  :is(.boton, .boton-cuenta):not(:disabled):hover { scale: 1.06; }
+  /* grupos: el elemento crece y sus vecinos un poco menos */
+  :is(.pestanas, .estrellas) { gap: .6rem; }
+  :is(.pestanas, .estrellas) > :hover { scale: 1.15; }
+  :is(.pestanas, .estrellas) > :hover + *,
+  :is(.pestanas, .estrellas) > :has(+ :hover) { scale: 1.06; }
+  :is(button, .boton):not(:disabled):active { scale: .96; }
+}
+
+/* Crossfade entre secciones y pestañas */
+@media (prefers-reduced-motion: no-preference) {
+  .vista-fundido { animation: fundido 320ms ease backwards; }
+  @keyframes fundido { from { opacity: 0; transform: translateY(8px); } }
+}
+
+/* Quitar BlurText y Gradual Blur (solo dejar texto normal) */
+@media (prefers-reduced-motion: reduce) {
+  .blur-word { filter: none !important; opacity: 1 !important; transition: none !important; }
+  .gradual-blur { opacity: 0 !important; }
+}
