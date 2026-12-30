@@ -13,23 +13,6 @@ html {
     --ancho-contenido: clamp(1180px, 72vw, 1560px);
 }
 
-/* Grabados en márgenes (solo ≥ 1600px) */
-@media (min-width: 1600px) {
-    body::after {
-        content: "";
-        position: fixed;
-        right: 1rem;
-        bottom: 1rem;
-        width: calc((100vw - var(--ancho-contenido)) / 2 + 6rem);
-        aspect-ratio: 1216 / 896;
-        background: var(--tinta);
-        opacity: 0.09;
-        pointer-events: none;
-        z-index: -1;
-        mask: var(--grabado) center / contain no-repeat;
-    }
-}
-
 /* Grabado por vista (se define en cada página vía style="--grabado: var(--grabado-...)") */
 
 .icono {
