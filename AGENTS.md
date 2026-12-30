@@ -429,7 +429,7 @@ La separación actual es **aceptable para beta privada**, no para un diseño por
 |---|---|---|
 | Compilación | Sí | 0 errores, 0 advertencias |
 | Pruebas automatizadas | Sí | `tests/Otium.Tests`; 70 pruebas y cobertura mínima del 70% de líneas |
-| CI/CD | Sí | `.github/workflows/ci.yml`: restore, build, test con cobertura y auditoría de paquetes |
+| CI/CD | Sí (repositorio) | `.github/workflows/ci.yml`: CI en PR/main, imagen a GHCR (`staging` en main, semver en tags), release en tags; F-09 resuelto (`build.yml`/`deploy.yml` eliminados) |
 | README / LICENSE / CHANGELOG | Parcial | `README.md` y `CHANGELOG.md` existen; falta `LICENSE` |
 | `.editorconfig` / `global.json` | No | Sin convenciones ni SDK fijado |
 | Secretos fuera del repo | Sí | Credenciales locales movidas a User Secrets; `appsettings.Development.json` saneado. Rotación pendiente por el propietario |
@@ -650,9 +650,10 @@ Acciones:
 
 #### P2-10. Sin pruebas, CI, documentación ni licencia
 
-**Estado: parcialmente corregido (2026-10-23).** Existe `tests/Otium.Tests` con 68 pruebas, cobertura mínima del 70% de líneas (`coverlet.runsettings`) y CI en `.github/workflows/ci.yml`. `README.md` y `CHANGELOG.md` existen. Siguen faltando `LICENSE`, `.editorconfig` y `global.json`.
+**Estado: parcialmente corregido (2026-10-23, actualizado R-05 2026-12-30).** Existe `tests/Otium.Tests` con 78 pruebas, cobertura mínima del 70% de líneas (`coverlet.runsettings`) y CI en `.github/workflows/ci.yml` (único workflow, F-09 resuelto). `README.md` y `CHANGELOG.md` existen. Siguen faltando `LICENSE`, `.editorconfig` y `global.json`.
 
 - ~~No hay proyecto de tests, workflows...~~ Corregido el proyecto y el workflow.
+- F-09: `build.yml` y `deploy.yml` eliminados; `ci.yml` único con `permissions: contents: read`, build+test+auditoría en PR/main, imagen a GHCR en main/tags, release en tags `v*`.
 - Añadir como mínimo pruebas de:
   - Registro de dos usuarios.
   - Recuperación de contraseña.
