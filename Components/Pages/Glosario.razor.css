@@ -1,8 +1,4 @@
-﻿section.ficha + section.ficha {
-    margin-top: 20px;
-}
-
-h1 {
+﻿h1 {
     margin: 0 0 20px;
 }
 
@@ -12,27 +8,18 @@ h2 {
     gap: 8px;
 }
 
-.contador-badge {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--enlace);
-    background: var(--tinte);
-    padding: 1px 8px;
-    border-radius: 999px;
-}
-
 .contexto-libro {
     display: flex;
     align-items: center;
     gap: 10px;
     margin: 10px 0;
     padding: 8px 12px;
-    font-size: 0.85rem;
+    font-size: var(--escala-sm);
     font-style: italic;
     color: var(--enlace);
     background: var(--tinte);
-    border-left: 3px solid var(--esmeralda);
-    border-radius: 0 8px 8px 0;
+    border-left: 3px solid var(--verde);
+    border-radius: 0 var(--radio) var(--radio) 0;
 }
 
 .interruptor-lectura {
@@ -41,7 +28,7 @@ h2 {
     gap: 8px;
     margin: 12px 0 0;
     font: inherit;
-    font-size: 0.9rem;
+    font-size: var(--escala-sm);
     font-weight: 600;
     color: var(--tinta);
     cursor: pointer;
@@ -57,7 +44,7 @@ h2 {
     background: none;
     border: 0;
     border-radius: 0;
-    accent-color: var(--esmeralda);
+    accent-color: var(--verde);
     cursor: pointer;
 }
 
@@ -73,7 +60,7 @@ h2 {
 
 .pista-interruptor {
     margin: 6px 0 0 24px;
-    font-size: 0.78rem;
+    font-size: var(--escala-xs);
     font-style: italic;
     color: var(--tinta-suave);
 }
@@ -96,7 +83,7 @@ h2 {
 
 .lista-glosario li {
     padding: 10px 0;
-    border-top: 1px solid var(--linea);
+    border-top: 1px solid var(--filete);
 }
 
 .glosario-cabecera {
@@ -122,22 +109,24 @@ h2 {
 
 .glosario-toggle strong {
     font-family: var(--serif);
-    font-size: 1.1rem;
+    font-size: var(--escala-md);
     font-weight: 600;
     color: var(--enlace);
     text-transform: capitalize;
 }
 
 .glosario-libro {
-    font-size: 0.8rem;
+    font-size: var(--escala-xs);
     font-style: italic;
     color: var(--tinta-suave);
 }
 
 .glosario-definicion {
+    max-width: var(--ancho-lectura);
     margin: 6px 0 0 22px;
-    font-size: 0.95rem;
-    line-height: 1.6;
+    font-family: var(--serif);
+    font-size: var(--escala-base);
+    line-height: var(--interlineado-lectura);
     white-space: pre-line;
 }
 
@@ -146,12 +135,12 @@ h2 {
     margin: 6px 0 8px 22px;
     padding: 8px 10px;
     font: inherit;
-    font-size: 0.95rem;
+    font-size: var(--escala-sm);
     line-height: 1.6;
     color: var(--tinta);
-    background: var(--crema);
+    background: var(--fondo);
     border: 1.5px solid var(--borde-control);
-    border-radius: 10px;
+    border-radius: var(--radio);
     resize: vertical;
 }
 

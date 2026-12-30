@@ -1,5 +1,5 @@
-﻿section.ficha + section.ficha {
-    margin-top: 20px;
+﻿h1 {
+    margin-bottom: 20px;
 }
 
 h2 {
@@ -8,49 +8,36 @@ h2 {
     gap: 8px;
 }
 
-.contador-badge {
-    font-family: var(--sans);
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--enlace);
-    background: var(--tinte);
-    padding: 1px 8px;
-    border-radius: 999px;
-}
-
-/* ---------- Tu codigo ---------- */
+/* ---------- Tu código ---------- */
 .codigo-amigo {
     display: flex;
     align-items: center;
     gap: 14px;
     margin-top: 10px;
     padding: 16px 18px;
-    background: var(--esmeralda);
-    border-radius: 12px;
+    background: var(--verde);
+    border-radius: var(--radio);
 }
 
 .codigo-amigo-texto {
     flex: 1;
     font-family: var(--serif);
-    font-size: 1.7rem;
+    font-size: var(--escala-lg);
     font-weight: 600;
     letter-spacing: 0.18em;
-    color: var(--dorado-claro);
+    color: var(--texto-sobre-verde);
 }
 
 .codigo-amigo .boton.secundario {
-    color: var(--texto-boton);
-    border-color: var(--linea-elevada);
     flex: none;
+    color: var(--texto-sobre-verde);
+    border-color: var(--oro-claro);
 }
 
 .codigo-amigo .boton.secundario:hover {
-    background: rgba(234, 234, 234, 0.12);
-}
-
-.boton.sm {
-    padding: 5px 12px;
-    font-size: 0.85rem;
+    color: var(--texto-sobre-verde);
+    background: var(--realce-claro);
+    border-color: var(--oro-claro);
 }
 
 /* ---------- Listas de amigos y solicitudes ---------- */
@@ -65,7 +52,7 @@ h2 {
     align-items: center;
     gap: 12px;
     padding: 12px 0;
-    border-top: 1px solid var(--linea);
+    border-top: 1px solid var(--filete);
 }
 
 .avatar-amigo {
@@ -78,8 +65,8 @@ h2 {
     font-family: var(--serif);
     font-size: 1.1rem;
     font-weight: 600;
-    color: var(--dorado-claro);
-    background: var(--esmeralda);
+    color: var(--texto-sobre-verde);
+    background: var(--verde);
     border-radius: 50%;
 }
 
@@ -98,7 +85,7 @@ h2 {
 }
 
 .estado-pendiente {
-    font-size: 0.8rem;
+    font-size: var(--escala-xs);
     color: var(--tinta-suave);
 }
 
@@ -108,12 +95,6 @@ h2 {
     justify-content: flex-end;
     gap: 6px;
     flex: none;
-}
-
-a.boton {
-    display: inline-flex;
-    align-items: center;
-    text-decoration: none;
 }
 
 .opcion-compartir {
@@ -128,5 +109,5 @@ a.boton {
 .opcion-compartir input {
     width: 18px;
     height: 18px;
-    accent-color: var(--esmeralda);
+    accent-color: var(--verde);
 }

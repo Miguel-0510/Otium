@@ -1,42 +1,92 @@
 ﻿@inherits LayoutComponentBase
 @using Microsoft.AspNetCore.Components.Authorization
 
-<header class="cabecera-app">
-    <a class="marca" href="">
-        <span class="marca-nombre">Otium</span>
-        <span class="marca-lema">el arte de leer sin prisa</span>
-    </a>
+<a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
 
-    <nav class="menu">
-        <BotonTema @rendermode="InteractiveServer" />
-        <AuthorizeView>
-            <Authorized>
-                <NavLink href="estantes">Mis estantes</NavLink>
-                <NavLink href="amigos">Amigos</NavLink>
-                <NavLink href="glosario">Glosario</NavLink>
-            </Authorized>
-        </AuthorizeView>
-        <BotonInstalar @rendermode="InteractiveServer" />
-        <MenuUsuario />
-    </nav>
+<header class="cabecera-app">
+    <div class="cabecera-interior">
+        <a class="marca" href="/" aria-label="Otium, ir al inicio">
+            <svg class="marca-isotipo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="16" cy="13.5" r="8.5" />
+                <path d="M12.5 21v7.5l3.5-2.2 3.5 2.2V21" />
+            </svg>
+            <span class="marca-nombre">Otium</span>
+            <span class="marca-lema">el arte de leer sin prisa</span>
+        </a>
+
+        <nav class="menu-principal" aria-label="Secciones principales">
+            <AuthorizeView>
+                <Authorized>
+                    <EnlaceNav Href="/estantes" Prefijos="/,/estantes">
+                        <Icono Nombre="estantes" />
+                        <span>Mis estantes</span>
+                    </EnlaceNav>
+                    <EnlaceNav Href="/diario">
+                        <Icono Nombre="diario" />
+                        <span>Diario</span>
+                    </EnlaceNav>
+                    <EnlaceNav Href="/glosario">
+                        <Icono Nombre="glosario" />
+                        <span>Glosario</span>
+                    </EnlaceNav>
+                    <EnlaceNav Href="/amigos">
+                        <Icono Nombre="amigos" />
+                        <span>Amigos</span>
+                    </EnlaceNav>
+                </Authorized>
+            </AuthorizeView>
+        </nav>
+
+        <div class="menu-utilidades">
+            <BotonTema @rendermode="InteractiveServer" />
+            <BotonInstalar @rendermode="InteractiveServer" />
+            <MenuUsuario />
+        </div>
+    </div>
 </header>
 
-<main class="contenido">
+<AuthorizeView>
+    <Authorized>
+        <nav class="barra-inferior" aria-label="Secciones principales" data-dock-magnify=".enlace-inferior">
+            <EnlaceNav Href="/estantes" Prefijos="/,/estantes" Clase="enlace-inferior">
+                <Icono Nombre="estantes" />
+                <span>Estantes</span>
+            </EnlaceNav>
+            <EnlaceNav Href="/diario" Clase="enlace-inferior">
+                <Icono Nombre="diario" />
+                <span>Diario</span>
+            </EnlaceNav>
+            <EnlaceNav Href="/glosario" Clase="enlace-inferior">
+                <Icono Nombre="glosario" />
+                <span>Glosario</span>
+            </EnlaceNav>
+            <EnlaceNav Href="/amigos" Clase="enlace-inferior">
+                <Icono Nombre="amigos" />
+                <span>Amigos</span>
+            </EnlaceNav>
+        </nav>
+    </Authorized>
+</AuthorizeView>
+
+<main id="contenido" class="contenido">
     <AvisoBienvenida @rendermode="InteractiveServer" />
     @Body
 </main>
 
 <footer class="pie-app">
-    <a href="/privacidad">Privacidad</a>
-    <a href="/terminos">Términos de uso</a>
-    <a href="/soporte">Soporte</a>
+    <div class="pie-interior">
+        <span class="pie-marca">Otium · el arte de leer sin prisa</span>
+        <nav class="pie-enlaces" aria-label="Información legal">
+            <a href="/privacidad">Privacidad</a>
+            <a href="/terminos">Términos de uso</a>
+            <a href="/soporte">Soporte</a>
+        </nav>
+    </div>
 </footer>
 
 <div id="blazor-error-ui" data-nosnippet>
     Ocurrió un error inesperado.
     <a href="." class="reload">Recargar</a>
-    <span class="dismiss">✕</span>
+    <span class="dismiss" role="button" tabindex="0" aria-label="Cerrar aviso">✕</span>
 </div>
-
-
-

@@ -1,5 +1,6 @@
 @using Otium.Models
 @using Otium.Models.DTOs
+@using Otium.Components.Shared
 
 @if (Libro is not null)
 {
@@ -7,6 +8,10 @@
         @if (!string.IsNullOrEmpty(Libro.PortadaUrl))
         {
             <img class="portada" src="@Libro.PortadaUrl" alt="Portada de @Libro.Titulo" />
+        }
+        else
+        {
+            <CubiertaTipografica Titulo="@Libro.Titulo" Autor="@Libro.Autor" Semilla="@Libro.Id" class="portada-tipografica" />
         }
         <div>
             <h2>@Libro.Titulo</h2>

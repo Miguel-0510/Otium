@@ -118,11 +118,12 @@ appsettings.json                   Configuración base
 appsettings.Development.json       Configuración local ignorada por Git (contiene secretos reales)
 Dockerfile                         Imagen de publicación
 Components/
-  App.razor                        HTML raíz, CSS, PWA, scripts
+  App.razor                        HTML raíz, CSS compartido, PWA, scripts
   Routes.razor                     Router y AuthorizeRouteView
   _Imports.razor                   Usings globales de Razor
-  Layout/                          MainLayout, menú, tema, instalación, reconexión
-  Pages/                           Estantes, Amigos, Glosario, Privacidad, Error, NotFound
+  Layout/                          MainLayout, menú de cuenta, tema, instalación, reconexión, aviso
+  Shared/                          Icono, EnlaceNav (SVG en línea y enlace activo con aria-current)
+  Pages/                           Estantes, Diario (provisional), Amigos, Glosario, Privacidad, Error, NotFound
   Account/                         Identity: login, registro, gestión, 2FA, passkeys
 Otium.Data/                        Capa de datos: ApplicationDbContext, modelos, DTOs, ConfiguracionBaseDatos, BaseDatosInicializador
 Otium.Data.Migrations.PostgreSql/  Migraciones EF Core para PostgreSQL
@@ -139,9 +140,15 @@ Services/
   EmailSender.cs                  Plantillas y envío (delega en IEnvioCorreo)
   BrevoEnvioCorreo.cs             Transporte HTTP de Brevo
 wwwroot/
-  app.css, tema.js                Estilos y tema
-  manifest.json, sw.js            PWA
-  icons/                          Iconos PWA
+  css/tokens.css                   Tokens del sistema "Cuaderno de lector" (claro/oscuro) y aliases
+  css/typography.css               Tipografía editorial (Newsreader/Alegreya Sans) y base
+  css/motion.css                   Duraciones, curvas y prefers-reduced-motion
+  css/components.css               Componentes compartidos y overrides de Bootstrap
+  assets/                          Logo e isotipo SVG provisionales
+  lib/animejs/                     anime.js local (reutilizable en Fase 3)
+  tema.js                          Tema claro/oscuro y theme-color
+  manifest.json, sw.js             PWA
+  icons/                           Iconos PWA
 ```
 
 ---
@@ -322,7 +329,7 @@ Sitio__UrlPublica=https://otium.example.com
 - No commitear secretos, bases de datos, `bin/`, `obj/` ni `.vs/`.
 - No cambiar el orden numérico de los enums persistidos (`Estante`, `EstadoAmistad`) sin migración de datos.
 - Preferir interfaces para nuevos servicios y mantener la inyección de dependencias.
-- Seguir el patrón existente de CSS aislado por componente (`.razor.css`).
+- Seguir el patrón existente de CSS aislado por componente (`.razor.css`); los estilos compartidos viven en `wwwroot/css/{tokens,typography,motion,components}.css` y usan tokens, sin hexadecimales sueltos.
 - No añadir librerías nuevas sin revisar si ya existe una solución en el proyecto.
 - Antes de terminar: compilar y verificar que no haya advertencias nuevas.
 - Si se corrige un hallazgo de este archivo, actualizar su estado y la evidencia.

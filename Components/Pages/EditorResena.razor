@@ -1,13 +1,14 @@
 @using Otium.Models
 @using Otium.Models.DTOs
+@using Otium.Components.Shared
 
-<div class="seccion-travesias">
-    <button class="boton-travesias" @onclick="ToggleResena">
-        @(MostrarResena ? "Ocultar reseña" : (string.IsNullOrWhiteSpace(Libro?.Resena) ? "Escribir reseña" : "Ver reseña"))
-    </button>
-
-    @if (MostrarResena)
-    {
+@if (MostrarResena)
+{
+    <section class="seccion-travesias" id="seccion-resena" aria-label="Reseña">
+        <div class="seccion-cabecera">
+            <h3>Tu reseña</h3>
+            <button type="button" class="cerrar-seccion" @onclick="CerrarResena">Cerrar</button>
+        </div>
         <div class="contenido-travesias">
             <textarea class="bloc-notas" rows="8"
                       placeholder="Escribe aquí tu reseña del libro"
@@ -15,16 +16,16 @@
                       @bind:after="GuardarReseña"></textarea>
             <p class="nota">Tu reseña se guarda al salir del cuadro de texto.</p>
         </div>
-    }
-</div>
+    </section>
+}
 
-<div class="seccion-travesias">
-    <button class="boton-travesias" @onclick="ToggleEntradas">
-        @(MostrarEntradas ? "Ocultar travesías" : $"Ver travesías ({Entradas.Count})")
-    </button>
-
-    @if (MostrarEntradas)
-    {
+@if (MostrarEntradas)
+{
+    <section class="seccion-travesias" id="seccion-travesias" aria-label="Travesías">
+        <div class="seccion-cabecera">
+            <h3>Travesías</h3>
+            <button type="button" class="cerrar-seccion" @onclick="CerrarTravesias">Cerrar</button>
+        </div>
         <div class="contenido-travesias">
             @if (Entradas.Count == 0)
             {
@@ -102,8 +103,46 @@
                 <button class="boton secundario" @onclick="AbrirEntrada">Añadir travesía</button>
             }
         </div>
-    }
-</div>
+    </section>
+}
+
+@if (MostrarTravesiaActiva)
+{
+    <section class="travesia-activa" id="travesia-activa" aria-label="Travesía activa">
+        <button type="button" class="cerrar-travesia-activa" @onclick="CerrarTravesiaActiva" aria-label="Cerrar travesía activa">
+            <Icono Nombre="cerrar" />
+        </button>
+
+        <div class="travesia-activa-contenido">
+            @if (!string.IsNullOrEmpty(Libro?.PortadaUrl))
+            {
+                <img class="travesia-portada" src="@Libro.PortadaUrl" alt="Portada de @Libro.Titulo" />
+            }
+            else
+            {
+                <CubiertaTipografica Titulo="@Libro?.Titulo" Autor="@Libro?.Autor" Semilla="@(Libro?.Id ?? 0)" class="travesia-portada-tipografica" />
+            }
+
+            <h2 class="travesia-titulo">@Libro?.Titulo</h2>
+            <p class="travesia-autor">@Libro?.Autor</p>
+
+            <AnilloProgreso PaginaActual="@PaginaActualTravesia" PaginaTotal="@PaginaTotalLibro" Animar="true" />
+
+            <div class="travesia-acciones">
+                <button type="button" class="boton secundario" @onclick="PausarTravesia">
+                    <Icono Nombre="pausar" />
+                    Pausar
+                </button>
+                <button type="button" class="boton" @onclick="RegistrarPaginasTravesia">
+                    <Icono Nombre="paginas" />
+                    Registrar páginas
+                </button>
+            </div>
+
+            <p class="travesia-pista">Pausa la sesión cuando termines. Las páginas se guardarán como una nueva travesía.</p>
+        </div>
+    </section>
+}
 
 @code {
     [Parameter]
@@ -125,28 +164,63 @@
     public EventCallback<int> OnQuitarTravesía { get; set; }
 
     [Parameter]
-    public EventCallback<int> OnToggleTravesía { get; set; }
+    public int PaginaTotalLibro { get; set; } = 0;
 
     private bool MostrarResena { get; set; } = false;
     private bool MostrarEntradas { get; set; } = false;
     private bool MostrarFormularioEntrada { get; set; } = false;
+    private bool MostrarTravesiaActiva { get; set; } = false;
     private HashSet<int> EntradasExpandidas { get; set; } = new();
     private int? NuevaPaginaInicio { get; set; } = null;
     private int? NuevaPaginaFin { get; set; } = null;
     private string NuevoResumenEntrada { get; set; } = "";
     private string ErrorEntrada { get; set; } = "";
     private string ReseñaTexto { get; set; } = "";
+    private int PaginaActualTravesia { get; set; } = 0;
+    private bool TravesiaPausada { get; set; } = false;
 
     protected override void OnParametersSet()
     {
         ReseñaTexto = Libro?.Resena ?? "";
     }
 
-    private void ToggleResena()
+    private void CerrarResena()
     {
-        MostrarResena = !MostrarResena;
-        if (MostrarResena)
+        MostrarResena = false;
+    }
+
+    /// <summary>Cierra los paneles y limpia borradores al cambiar de libro.</summary>
+    public void Reiniciar()
+    {
+        MostrarResena = false;
+        MostrarEntradas = false;
+        MostrarFormularioEntrada = false;
+        EntradasExpandidas = new();
+        NuevaPaginaInicio = null;
+        NuevaPaginaFin = null;
+        NuevoResumenEntrada = "";
+        ErrorEntrada = "";
         ReseñaTexto = Libro?.Resena ?? "";
+    }
+
+    /// <summary>Abre el editor de reseña desde las acciones rápidas del detalle.</summary>
+    public void AbrirResena()
+    {
+        MostrarResena = true;
+        ReseñaTexto = Libro?.Resena ?? "";
+        StateHasChanged();
+    }
+
+    /// <summary>Abre el formulario de travesía desde las acciones rápidas del detalle.</summary>
+    public void AbrirTravesia()
+    {
+        MostrarEntradas = true;
+        MostrarFormularioEntrada = true;
+        NuevaPaginaInicio = null;
+        NuevaPaginaFin = null;
+        NuevoResumenEntrada = "";
+        ErrorEntrada = "";
+        StateHasChanged();
     }
 
     private async Task GuardarReseña()
@@ -157,9 +231,11 @@
         }
     }
 
-    private void ToggleEntradas()
+    private void CerrarTravesias()
     {
-        MostrarEntradas = !MostrarEntradas;
+        MostrarEntradas = false;
+        MostrarFormularioEntrada = false;
+        ErrorEntrada = "";
     }
 
     private void ToggleTravesia(int entradaId)
@@ -198,5 +274,49 @@
     {
         MostrarFormularioEntrada = false;
         ErrorEntrada = "";
+    }
+
+    /// <summary>Inicia la travesía activa (vista sin distracciones).</summary>
+    public void IniciarTravesiaActiva()
+    {
+        MostrarTravesiaActiva = true;
+        // Calcular página actual basada en la última travesía
+        var ultima = Entradas.OrderByDescending(e => e.Numero).FirstOrDefault();
+        PaginaActualTravesia = ultima?.PaginaFin ?? 0;
+        TravesiaPausada = false;
+        StateHasChanged();
+    }
+
+    private void CerrarTravesiaActiva()
+    {
+        MostrarTravesiaActiva = false;
+        TravesiaPausada = false;
+        StateHasChanged();
+    }
+
+    private void PausarTravesia()
+    {
+        TravesiaPausada = !TravesiaPausada;
+        StateHasChanged();
+    }
+
+    private void RegistrarPaginasTravesia()
+    {
+        // Abrir formulario de travesía con la página actual como inicio
+        MostrarTravesiaActiva = false;
+        MostrarEntradas = true;
+        MostrarFormularioEntrada = true;
+        NuevaPaginaInicio = PaginaActualTravesia;
+        NuevaPaginaFin = null;
+        NuevoResumenEntrada = "";
+        ErrorEntrada = "";
+        StateHasChanged();
+    }
+
+    /// <summary>Actualiza la página actual desde el exterior (ej. al guardar una travesía).</summary>
+    public void ActualizarPaginaActual(int pagina)
+    {
+        PaginaActualTravesia = pagina;
+        StateHasChanged();
     }
 }

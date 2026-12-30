@@ -4,40 +4,24 @@
     align-items: flex-start;
 }
 
-.portada {
+.portada,
+.portada-tipografica {
     flex: none;
     width: 84px;
-    border: 2px solid var(--dorado);
-    border-radius: 4px;
+    aspect-ratio: 2 / 3;
+    border: 1px solid var(--filete-fuerte);
+    border-radius: var(--radio-sm);
 }
 
-.estrellas {
+.portada-tipografica {
     display: flex;
-    gap: 2px;
+    align-items: center;
+    justify-content: center;
 }
 
-.estrella {
-    padding: 2px 4px;
-    font-size: 2rem;
-    line-height: 1;
-    color: var(--linea);
-    background: none;
-    border: 0;
-    cursor: pointer;
-}
-
-.estrella.encendida {
-    color: var(--dorado);
-}
-
-.estrella:hover {
-    color: var(--dorado-claro);
-}
-
-.enlace-glosario {
-    display: block;
-    width: 100%;
-    margin: 20px 0 0;
-    text-align: center;
-    text-decoration: none;
+@media (max-width: 600px) {
+    .portada,
+    .portada-tipografica {
+        width: 68px;
+    }
 }

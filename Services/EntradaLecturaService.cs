@@ -34,6 +34,18 @@ public class EntradaLecturaService : IEntradaLecturaService
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<List<EntradaLectura>> ObtenerDeUsuarioAsync(
+        string usuarioId,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await _fabrica.CreateDbContextAsync(cancellationToken);
+
+        return await db.EntradasLectura
+            .Where(e => db.Libros.Any(l => l.Id == e.LibroId && l.UsuarioId == usuarioId))
+            .OrderByDescending(e => e.Fecha)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<(bool Exito, string Mensaje, EntradaLectura? Entrada)> AgregarAsync(
         string usuarioId,
         int libroId,

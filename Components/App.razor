@@ -5,11 +5,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
-    <meta id="meta-color-tema" name="theme-color" content="#0F5C4A" />
+    <meta id="meta-color-tema" name="theme-color" content="#F3EAD7" />
     <script src="@Assets["tema.js"]"></script>
     <ResourcePreloader />
     <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
-    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["css/tokens.css"]" />
+    <link rel="stylesheet" href="@Assets["css/typography.css"]" />
+    <link rel="stylesheet" href="@Assets["css/motion.css"]" />
+    <link rel="stylesheet" href="@Assets["css/components.css"]" />
+    <link rel="stylesheet" href="@Assets["css/texture.css"]" />
     <link rel="stylesheet" href="@Assets["Otium.styles.css"]" />
     <ImportMap />
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -23,6 +27,9 @@
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script src="@Assets["Components/Account/Shared/PasskeySubmit.razor.js"]" type="module"></script>
+    <script src="@Assets["js/glosario-drawer.js"]" type="module"></script>
+    <script src="@Assets["js/anillo-progreso.js"]" type="module"></script>
+    <script src="@Assets["js/otium-motion.js"]" type="module"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function () {

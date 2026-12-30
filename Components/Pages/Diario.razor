@@ -1,0 +1,126 @@
+@page "/diario"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Otium.Models
+@using Otium.Services
+@inject IEntradaLecturaService ServicioEntradas
+@inject ILibroService ServicioLibros
+@inject AuthenticationStateProvider ProveedorAuth
+
+<PageTitle>Diario | Otium</PageTitle>
+
+<h1>Diario</h1>
+
+@if (cargando)
+{
+    <p class="cargando">Cargando tu diario...</p>
+}
+else if (travesiasPorFecha.Count == 0)
+{
+    <section class="estado-vacio">
+        <span class="versalitas">Diario de lectura</span>
+        <h2>Tu diario está vacío</h2>
+        <p>Cuando registres páginas en un libro, aparecerán aquí ordenadas por fecha.</p>
+        <p class="acciones">
+            <a class="boton" href="/estantes">Ir a mis estantes</a>
+        </p>
+    </section>
+}
+else
+{
+    <ul class="diario-linea-tiempo">
+        @foreach (var grupo in travesiasPorFecha)
+        {
+            <li class="diario-dia">
+                <time class="diario-fecha" datetime="@grupo.Fecha.ToString("yyyy-MM-dd")">@FormatearFecha(grupo.Fecha)</time>
+                <ul class="diario-entradas">
+                    @foreach (var entrada in grupo.Entradas)
+                    {
+                        <li class="diario-entrada">
+                            <div class="diario-entrada-cabecera">
+                                <strong>@entrada.LibroTitulo</strong>
+                                <span class="diario-entrada-paginas">páginas @entrada.PaginaInicio – @entrada.PaginaFin</span>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(entrada.Resumen))
+                            {
+                                <p class="diario-entrada-resumen">@entrada.Resumen</p>
+                            }
+                        </li>
+                    }
+                </ul>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private bool cargando = true;
+    private List<TravesiasPorFecha> travesiasPorFecha = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var estado = await ProveedorAuth.GetAuthenticationStateAsync();
+        var usuarioId = estado.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+
+        var entradas = await ServicioEntradas.ObtenerDeUsuarioAsync(usuarioId);
+
+        if (entradas.Count > 0)
+        {
+            var librosIds = entradas.Select(e => e.LibroId).Distinct().ToList();
+            var libros = new Dictionary<int, string>();
+            foreach (var id in librosIds)
+            {
+                var libro = await ServicioLibros.ObtenerAsync(usuarioId, id);
+                if (libro is not null)
+                    libros[id] = libro.Titulo;
+            }
+
+            travesiasPorFecha = entradas
+                .OrderByDescending(e => e.Fecha)
+                .GroupBy(e => e.Fecha.Date)
+                .Select(g => new TravesiasPorFecha
+                {
+                    Fecha = g.Key,
+                    Entradas = g.Select(e => new TravesiaDiario
+                    {
+                        LibroTitulo = libros.TryGetValue(e.LibroId, out var t) ? t : "Libro desconocido",
+                        PaginaInicio = e.PaginaInicio ?? 0,
+                        PaginaFin = e.PaginaFin ?? 0,
+                        Resumen = e.Resumen
+                    }).ToList()
+                })
+                .ToList();
+        }
+
+        cargando = false;
+    }
+
+    private static string FormatearFecha(DateTime fecha)
+    {
+        // Usar CultureInfo.InvariantCulture y formatear manualmente para español
+        // ya que es-ES no está disponible en globalization-invariant mode
+        var meses = new[]
+        {
+            "enero", "febrero", "marzo", "abril", "mayo", "junio",
+            "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+        };
+        return $"{fecha.Day} de {meses[fecha.Month - 1]} de {fecha.Year}";
+    }
+
+    private sealed class TravesiasPorFecha
+    {
+        public DateTime Fecha { get; set; }
+        public List<TravesiaDiario> Entradas { get; set; } = new();
+    }
+
+    private sealed class TravesiaDiario
+    {
+        public string LibroTitulo { get; set; } = "";
+        public int PaginaInicio { get; set; }
+        public int PaginaFin { get; set; }
+        public string Resumen { get; set; } = "";
+    }
+}

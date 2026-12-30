@@ -1,0 +1,106 @@
+.diario-linea-tiempo {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.diario-dia {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.diario-fecha {
+    display: inline-block;
+    padding: 6px 12px;
+    font-family: var(--serif);
+    font-size: var(--escala-sm);
+    font-weight: 600;
+    color: var(--texto-sobre-verde);
+    background: var(--verde);
+    border-radius: var(--radio-pildora);
+    width: fit-content;
+}
+
+.diario-entradas {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 16px;
+    border-left: 2px solid var(--filete);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.diario-entrada {
+    position: relative;
+    padding-left: 16px;
+}
+
+.diario-entrada::before {
+    content: "";
+    position: absolute;
+    left: -21px;
+    top: 4px;
+    width: 10px;
+    height: 10px;
+    background: var(--oro-texto);
+    border: 2px solid var(--tarjeta);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--oro-texto);
+}
+
+.diario-entrada-cabecera {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+
+.diario-entrada-cabecera strong {
+    font-family: var(--serif);
+    font-size: var(--escala-md);
+    color: var(--enlace);
+}
+
+.diario-entrada-paginas {
+    font-family: var(--sans);
+    font-size: var(--escala-xs);
+    font-weight: 600;
+    font-variant-caps: small-caps;
+    letter-spacing: 0.06em;
+    color: var(--tinta-suave);
+    background: var(--tinte);
+    padding: 2px 8px;
+    border-radius: var(--radio-pildora);
+}
+
+.diario-entrada-resumen {
+    margin: 0;
+    font-size: var(--escala-sm);
+    line-height: var(--interlineado-lectura);
+    color: var(--tinta);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .diario-entradas {
+        padding-left: 12px;
+    }
+    .diario-entrada {
+        padding-left: 12px;
+    }
+    .diario-entrada::before {
+        left: -17px;
+        width: 8px;
+        height: 8px;
+    }
+    .diario-entrada-cabecera strong {
+        font-size: var(--escala-sm);
+    }
+}

@@ -3,28 +3,34 @@
 
 <PageTitle>Error | Otium</PageTitle>
 
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">Ocurrió un error al procesar tu solicitud.</h2>
-
-@if (ShowRequestId)
-{
-    <p>
-        <strong>ID de solicitud:</strong> <code>@RequestId</code>
+<section class="estado-pagina">
+    <span class="versalitas">Error</span>
+    <h1>Algo se detuvo en la lectura</h1>
+    <p class="texto-lectura">
+        Ocurrió un error al procesar tu solicitud. Puedes intentarlo de nuevo o volver a tus estantes.
     </p>
-}
 
-<h3>Modo de desarrollo</h3>
-<p>
-    Cambiar a <strong>Desarrollo</strong> mostrará información más detallada sobre el error ocurrido.
-</p>
-<p>
-    <strong>El modo Desarrollo no debe habilitarse en aplicaciones desplegadas.</strong>
-    Puede mostrar información sensible de excepciones a los usuarios finales.
-    Para depurar localmente, habilita <strong>Desarrollo</strong> estableciendo la variable de entorno <strong>ASPNETCORE_ENVIRONMENT</strong> a <strong>Development</strong>
-    y reinicia la aplicación.
-</p>
+    @if (ShowRequestId)
+    {
+        <p class="nota">
+            <strong>ID de solicitud:</strong> <code>@RequestId</code>
+        </p>
+    }
 
-@code{
+    <details class="detalle-tecnico">
+        <summary>Información técnica</summary>
+        <p>
+            Si estás en modo <strong>Desarrollo</strong>, la aplicación muestra información más detallada del error.
+            En producción no debe habilitarse el modo Desarrollo.
+        </p>
+    </details>
+
+    <p class="acciones">
+        <a class="boton" href="/">Volver a mis estantes</a>
+    </p>
+</section>
+
+@code {
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
 

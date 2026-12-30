@@ -4,14 +4,17 @@
 
 @if (mostrarBoton)
 {
-    <button class="boton-instalar" @onclick="Instalar">Instalar Otium</button>
+    <button class="boton-icono boton-instalar" @onclick="Instalar" aria-label="Instalar Otium" title="Instalar Otium">
+        <Icono Nombre="instalar" />
+        <span class="boton-instalar-texto">Instalar</span>
+    </button>
 }
 
 @if (mostrarModal)
 {
-    <div class="modal-fondo" @onclick="CerrarModal">
-        <div class="modal-caja" @onclick:stopPropagation="true">
-            <h3>Instalar Otium</h3>
+    <div class="modal-fondo" @onclick="CerrarModal" @onkeydown="TeclaModal" role="presentation">
+        <div class="modal-caja" @onclick:stopPropagation="true" role="dialog" aria-modal="true" aria-labelledby="instalar-titulo">
+            <h3 id="instalar-titulo">Instalar Otium</h3>
 
             @if (esIOS)
             {
@@ -31,7 +34,7 @@
                 </ol>
             }
 
-            <button class="boton secundario" @onclick="CerrarModal">Entendido</button>
+            <button class="boton secundario" @onclick="CerrarModal" autofocus>Entendido</button>
         </div>
     </div>
 }
@@ -108,6 +111,14 @@
     }
 
     private void CerrarModal() => mostrarModal = false;
+
+    private void TeclaModal(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            CerrarModal();
+        }
+    }
 
     public async ValueTask DisposeAsync()
     {

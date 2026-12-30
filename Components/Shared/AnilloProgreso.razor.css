@@ -1,0 +1,28 @@
+.anillo-progreso {
+    width: 120px;
+    height: 120px;
+    flex: none;
+}
+
+.anillo-fondo {
+    stroke: var(--filete);
+}
+
+.anillo-progreso-circulo {
+    stroke: var(--verde);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 800ms var(--ease-editorial);
+}
+
+.anillo-texto {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+    fill: var(--tinta);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .anillo-progreso-circulo {
+        transition: none;
+    }
+}

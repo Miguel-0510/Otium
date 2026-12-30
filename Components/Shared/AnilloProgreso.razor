@@ -1,0 +1,57 @@
+@using System.Security.Cryptography
+
+<svg class="anillo-progreso" viewBox="0 0 120 120" role="img" aria-label="@AriaLabel">
+    <circle class="anillo-fondo" cx="60" cy="60" r="54" stroke-width="8" fill="none" />
+    <circle class="anillo-progreso-circulo" cx="60" cy="60" r="54" stroke-width="8" fill="none"
+            stroke-dasharray="@Circunferencia" stroke-dashoffset="@Desplazamiento"
+            style="transform: rotate(-90deg); transform-origin: center;" />
+    <text x="60" y="64" text-anchor="middle" class="anillo-texto" dominant-baseline="central">@Porcentaje%</text>
+</svg>
+
+@code {
+    [Parameter]
+    public int PaginaActual { get; set; }
+
+    [Parameter]
+    public int PaginaTotal { get; set; }
+
+    [Parameter]
+    public bool Animar { get; set; } = true;
+
+    private const double Radio = 54;
+    private const double Circunferencia = 2 * Math.PI * Radio;
+
+    private double Porcentaje => PaginaTotal > 0 ? Math.Clamp((double)PaginaActual / PaginaTotal * 100, 0, 100) : 0;
+
+    private double Desplazamiento => Circunferencia * (1 - Porcentaje / 100);
+
+    private string AriaLabel => $"Progreso de lectura: {Porcentaje:0} por ciento, página {PaginaActual} de {PaginaTotal}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Animar && (firstRender || _ultimaPagina != PaginaActual || _ultimoTotal != PaginaTotal))
+        {
+            _ultimaPagina = PaginaActual;
+            _ultimoTotal = PaginaTotal;
+            await AnimarProgreso();
+        }
+    }
+
+    private int _ultimaPagina = -1;
+    private int _ultimoTotal = -1;
+
+    private async Task AnimarProgreso()
+    {
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("otiumAnilloProgreso.animar", Circunferencia, Porcentaje / 100);
+        }
+        catch (Exception)
+        {
+            // Ignorar errores de JS disconnected
+        }
+    }
+
+    [Inject]
+    private IJSRuntime JSRuntime { get; set; } = default!;
+}

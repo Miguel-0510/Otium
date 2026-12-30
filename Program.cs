@@ -460,7 +460,42 @@ app.UseRateLimiter();
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseAntiforgery();
 
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        // Asegurar Content-Type correcto para módulos ES
+        if (ctx.File.Name.EndsWith(".js", StringComparison.OrdinalIgnoreCase) ||
+            ctx.File.Name.EndsWith(".mjs", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Context.Response.Headers["Content-Type"] = "application/javascript; charset=utf-8";
+        }
+        else if (ctx.File.Name.EndsWith(".css", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Context.Response.Headers["Content-Type"] = "text/css; charset=utf-8";
+        }
+    }
+});
+
+// Servir archivos de librerías de terceros (animejs, etc.) que no están referenciados en el proyecto
+// IMPORTANTE: Debe ir ANTES de MapStaticAssets() para que /lib/ no sea interceptado
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(
+        Path.Combine(builder.Environment.WebRootPath, "lib")),
+    RequestPath = "/lib",
+    OnPrepareResponse = ctx =>
+    {
+        if (ctx.File.Name.EndsWith(".js", StringComparison.OrdinalIgnoreCase) ||
+            ctx.File.Name.EndsWith(".mjs", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Context.Response.Headers["Content-Type"] = "application/javascript; charset=utf-8";
+        }
+    }
+});
+
 app.MapStaticAssets();
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

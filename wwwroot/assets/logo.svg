@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 40" role="img" aria-label="Otium">
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 4)">
+    <circle cx="16" cy="13.5" r="8.5" />
+    <path d="M12.5 21v7.5l3.5-2.2 3.5 2.2V21" />
+  </g>
+  <text x="42" y="28" fill="currentColor" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="30" font-weight="500" letter-spacing="0.2">Otium</text>
+</svg>
