@@ -3,15 +3,12 @@
 
 <AuthorizeView>
     <Authorized>
-        <div class="menu-usuario-enlace-nav" data-dock-item title="Cuenta">
+        <div class="menu-usuario-enlace-nav" data-dock-item title="Cuenta" @onclick="ToggleDropdown" @onkeydown="OnKeyDown">
             <a href="/Account/Manage" class="enlace-nav" aria-label="Cuenta">
                 <Icono Nombre="cuenta" />
                 <span class="enlace-nav-subtitulo">Cuenta</span>
             </a>
-            <details class="menu-usuario-dropdown">
-                <summary class="menu-usuario-dropdown-boton" aria-label="Menú de cuenta">
-                    <Icono Nombre="chevron-abajo" />
-                </summary>
+            <div class="menu-usuario-dropdown">
                 <div class="menu-usuario-panel">
                     <span class="versalitas menu-usuario-titulo">Tu cuenta</span>
                     <a href="/Account/Manage">Mi cuenta</a>
@@ -24,7 +21,7 @@
                         </button>
                     </form>
                 </div>
-            </details>
+            </div>
         </div>
     </Authorized>
     <NotAuthorized>
@@ -34,3 +31,20 @@
         </div>
     </NotAuthorized>
 </AuthorizeView>
+
+@code {
+    private bool _dropdownOpen = false;
+
+    private void ToggleDropdown()
+    {
+        _dropdownOpen = !_dropdownOpen;
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" || e.Key == " ")
+        {
+            ToggleDropdown();
+        }
+    }
+}
