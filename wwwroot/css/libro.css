@@ -201,7 +201,7 @@
 
 .libro-cerrar {
     position: absolute;
-    z-index: 6;
+    z-index: 20; /* por encima de .escena (z-index: 8) y cualquier capa 3D */
     top: -16px;
     right: -16px;
     width: 40px;
@@ -213,6 +213,7 @@
     border-radius: 50%;
     box-shadow: 0 4px 12px rgb(0 0 0 / .4);
     cursor: pointer;
+    pointer-events: auto; /* explícito para evitar bugs de pointer-events: none en ancestros */
 }
 
 /* La travesía activa se renderiza dentro de la página (stacking context): oculta los adornos que quedarían por encima */
