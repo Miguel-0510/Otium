@@ -114,6 +114,44 @@
     color: var(--enlace);
 }
 
+/* Sección activa: más grande y elevada (4px arriba) */
+.menu-principal ::deep .enlace-nav.activo {
+    transform: scale(1.15) translateY(-4px);
+    z-index: 10;
+}
+
+/* Subrayado en la sección activa */
+.menu-principal ::deep .enlace-nav.activo::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 2px;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(1);
+    transform-origin: left center;
+}
+
+/* Reducir movimiento / táctil: sin animación, solo estado estático */
+@media (prefers-reduced-motion: reduce) {
+    .menu-principal ::deep .enlace-nav {
+        transition: none;
+    }
+    .menu-principal ::deep .enlace-nav.activo {
+        transform: translateY(-4px);
+    }
+}
+
+@media (pointer: coarse) {
+    .menu-principal ::deep .enlace-nav {
+        transition: none;
+    }
+    .menu-principal ::deep .enlace-nav.activo {
+        transform: translateY(-4px);
+    }
+}
+
 .menu-utilidades {
     display: flex;
     align-items: center;

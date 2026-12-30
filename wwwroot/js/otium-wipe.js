@@ -35,7 +35,7 @@ window.otiumWipe = function (x, y, aplicarTema) {
         maskSize: `${fin * k}px ${fin * k}px`,
         maskPosition: `${x - fin * k / 2}px ${y - fin * k / 2}px`
       })),
-      { duration: 850, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards',
+      { duration: 1050, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards',
         pseudoElement: '::view-transition-new(root)' });
   });
   return t.finished.finally(() => root.classList.remove('theme-wipe'));
