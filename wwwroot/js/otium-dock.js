@@ -37,7 +37,8 @@ function tick(now) {
     items.forEach((item, n) => {
       const d = dock === active ? pointerX - centers[n] : Infinity;
       const max = Number(dock.dataset.dockMax) || MAX;
-      const target = 1 + (max - 1) * Math.exp(-(d * d) / (2 * sigma * sigma));
+      let target = 1 + (max - 1) * Math.exp(-(d * d) / (2 * sigma * sigma));
+      if (item.classList.contains('activo')) target = Math.max(target, 1 + (max - 1) * 0.45);
       const current = item._s ?? 1;
       let s = current + (target - current) * k;
       if (Math.abs(target - s) < 0.002) s = target; else moving = true;
@@ -53,24 +54,33 @@ function tick(now) {
     items.forEach((item, n) => {
       const x = before + extra[n] / 2 - total / 2;
       before += extra[n];
-      item.style.transform = item._s === 1 && !x ? '' : `translateX(${x.toFixed(2)}px) scale(${item._s.toFixed(3)})`;
+      const y = item.classList.contains('activo') ? -4 : 0;
+      item.style.transform = item._s === 1 && !x && !y ? ''
+        : `translate(${x.toFixed(2)}px, ${y}px) scale(${item._s.toFixed(3)})`;
     });
     if (resting && dock !== active) docks.delete(dock);
   }
   frame = moving ? requestAnimationFrame(tick) : 0;
 }
 
+function fijar() {
+  if (reduced.matches) return;
+  document.querySelectorAll('[data-dock]').forEach(d => docks.add(d));
+  wake();
+}
+const observador = new MutationObserver(fijar);
+
 export function init() {
+  observador.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  fijar();
   // Delegado en document: sobrevive a los re-render de Blazor. Repetir init no duplica.
   document.addEventListener('pointermove', onMove, { passive: true });
   document.documentElement.addEventListener('pointerleave', onLeave);
 }
 export function dispose() {
+  observador.disconnect();
   document.removeEventListener('pointermove', onMove);
   document.documentElement.removeEventListener('pointerleave', onLeave);
   cancelAnimationFrame(frame); frame = 0; active = null; docks.clear();
 }
-
-if (typeof window !== 'undefined') {
-  init();
-}
+init();
