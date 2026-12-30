@@ -72,6 +72,7 @@ Sitio__UrlPublica=https://<dominio>
 Definiciones__ApiKey=<secreto>
 Brevo__ApiKey=<secreto>
 Sentry__Dsn=<opcional>
+Respaldos__RutaEstado=/data/ultimo-respaldo.json
 ```
 
 - `ForwardedHeaders` debe confiar en el proxy; si no, `exigirHttps`, HSTS y cookies `Secure` no
@@ -79,6 +80,9 @@ Sentry__Dsn=<opcional>
 - Los secretos viven en un `.env` fuera del repositorio o en el gestor de secretos del CI.
 - Cambiar la contraseña de Postgres exige actualizar el `.env` y reiniciar `app`, no recrear el
   volumen.
+- Los respaldos diarios los ejecuta el host con `ops/respaldos/backup.sh` (cron); el archivo
+  de estado que lee `/health` se configura con `Respaldos__RutaEstado` y se crea en el mismo
+  volumen que ve la aplicación. Ver [`respaldos.md`](respaldos.md).
 
 ## 5. Migraciones
 

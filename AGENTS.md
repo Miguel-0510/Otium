@@ -139,6 +139,10 @@ Services/
   BuscadorLibros.cs               Cliente Open Library con caché y reintentos
   EmailSender.cs                  Plantillas y envío (delega en IEnvioCorreo)
   BrevoEnvioCorreo.cs             Transporte HTTP de Brevo
+  BackupService.cs                Estado del último respaldo para /health
+  SaludRespaldoCheck.cs           Health check de respaldo (caduca a las 48 h)
+ops/
+  respaldos/                      Scripts de host: pg_dump+age, restic/B2, cron y Sentry
 wwwroot/
   css/tokens.css                   Tokens del sistema "Cuaderno de lector" (claro/oscuro) y aliases
   css/typography.css               Tipografía editorial (Newsreader/Alegreya Sans) y base
@@ -178,6 +182,8 @@ Claves usadas:
 | `Definiciones:Endpoint` | Endpoint OpenAI-compatible de Z.ai | `appsettings.json` |
 | `Definiciones:Modelo` | Modelo GLM (`glm-5.3-flash`) | `appsettings.json` |
 | `Sitio:UrlPublica` | URL externa para enlaces de correo | Configuración local/entorno |
+| `Respaldos:RutaEstado` | Archivo JSON con la fecha del último respaldo | `appsettings.json`; en producción `/data/ultimo-respaldo.json` |
+| `Respaldos:HorasMaximas` | Antigüedad máxima antes de fallar `/health` (48) | `appsettings.json` |
 | `Invitacion:Codigo` | Legado; ya no se usa en el fuente actual | `appsettings.Development.json` |
 
 El correo se envía con la API HTTP de Brevo (`https://api.brevo.com/v3/smtp/email`) mediante `BrevoEnvioCorreo`. `Brevo:SenderEmail` debe ser un remitente verificado en Brevo y `Brevo:ApiKey` una API key v3 (`xkeysib-`). Las claves `Smtp:*` son legado; `Smtp:Password` solo se usa como respaldo y debe contener una API key v3. `GLM_API_KEY` o `ZAI_API_KEY` se aceptan como alias de entorno para el servicio de definiciones (Z.ai).
@@ -412,8 +418,8 @@ La separación actual es **aceptable para beta privada**, no para un diseño por
 | Recuperación de contraseña | Sí | Funciona sin exigir `EmailConfirmed`; enlaces construidos con `Sitio:UrlPublica`; probado con `IEmailSender` falso |
 | Eliminación de cuenta | Sí | Flujo único transaccional con libros, travesías, glosario y amistades |
 | Exportación de datos | Sí | JSON con cuenta, libros, travesías, glosario y amistades |
-| Respaldos | Sí | `BackupService` con retención de 5 archivos; `DOCS/respaldos.md` con RPO/RTO y procedimiento de restauración |
-| Health checks | Sí | Endpoint `/health` con `SaludDbCheck` |
+| Respaldos | Sí (código) | `BackupService` verifica el estado del último respaldo; scripts de host en `ops/respaldos` (`pg_dump`+`age`, `restic`/B2, cron); `DOCS/respaldos.md`; pendiente validar en VPS (R-04) |
+| Health checks | Sí | Endpoint `/health` JSON con `SaludDbCheck` y `SaludRespaldoCheck` (falla si el respaldo supera 48 h) |
 | Observabilidad | Parcial | Sentry.AspNetCore registrado (solo si `Sentry:Dsn` está configurado); logging básico de framework/Identity |
 | Validación de entrada | Parcial | UI valida poco; servicios no validan |
 | Manejo de errores | Parcial | Algunos errores internos llegan al usuario |
@@ -699,9 +705,10 @@ Acciones:
 
 #### P2-18. Sin respaldos ni recuperación documentada
 
-**Estado: corregido (2026-10-25).** `BackupService` implementado con `CrearRespaldoAsync()`,
-`VerificarIntegridadAsync()` y retención de 5 archivos; registrado en `Program.cs`.
-Documentación de RPO/RTO y procedimiento de restauración en `DOCS/respaldos.md`.
+**Estado: corregido (2026-10-25); actualizado en R-02 (2026-12-30).** `BackupService` pasó a
+ser un *wrapper* del estado del último respaldo y `/health` falla si supera 48 h; se eliminó
+`File.Copy`. Los scripts de host (`ops/respaldos`) cifran con `age`, suben a B2 con `restic`,
+aplican retención 7/4/6 y alertan a Sentry. Documentación en `DOCS/respaldos.md`.
 
 #### P2-19. Docker y operación
 

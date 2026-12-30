@@ -2,6 +2,15 @@
 
 Todos los cambios notables de este proyecto se documentarán en este archivo.
 
+## [No publicado] - 2026-12-30
+
+### R-02 — Respaldos y restauración verificada
+- `BackupService` pasa a *wrapper* del estado del último respaldo: elimina `File.Copy`, la retención de 5 archivos y los `catch` silenciosos; lee `Respaldos:RutaEstado` y caduca a las 48 h.
+- `/health` devuelve JSON con `db` y `respaldo` (`SaludRespaldoCheck`); si el respaldo falta, es inválido o supera 48 h responde `503`.
+- Nuevos scripts de host en `ops/respaldos`: `backup.sh` (`pg_dump` custom + `age`, `restic` a Backblaze B2, retención 7/4/6, estado atómico y alerta a Sentry), `check.sh` semanal y entrada de cron.
+- Documentación operativa actualizada en `DOCS/respaldos.md`, `DOCS/despliegue.md` y `DOCS/hallazgos.md` (F-02 cerrado).
+- Pruebas: 78 (nuevas pruebas de vigencia, caducidad, estado corrupto y `/health`).
+
 ## [No publicado] - 2026-12-19
 
 ### R-01 — Migraciones PostgreSQL reales
