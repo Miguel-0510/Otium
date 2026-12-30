@@ -1,4 +1,0 @@
-Fix: removed left border on marca-lema (was a shadow-like line)
-
-- MainLayout.razor.css: removed border-left from .marca-lema (was 1px solid var(--filete) on left side)
-- Build clean, 74 tests pass, server runs clean

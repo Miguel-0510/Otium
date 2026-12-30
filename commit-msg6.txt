@@ -1,7 +1,0 @@
-Fase 5: Sol y luna al ritmo de la tinta - SVG animado
-
-- BotonTema.razor: replaced conditional Icono with animated SVG (astro) that morphs between sun/moon
-- motion.css: added .astro animation (1050ms cubic-bezier), mask-based moon/sun morph, rays appear/disappear
-- CSS uses [data-theme="dark"] for state transitions, View Transitions for button
-- Respects prefers-reduced-motion
-- Build clean, 74 tests pass, all 9 resources HTTP 200

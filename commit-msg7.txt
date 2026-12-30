@@ -1,9 +1,0 @@
-Fase 6: Magnification en botones y crossfade
-
-- motion.css: magnification (scale 1.06/1.15/1.06/0.96) en :hover/:active para botones/pestañas/estrellas (excluye data-dock-item y boton-tema), gap 0.6rem en grupos, cubic-bezier(.34,1.56,.64,1) 260ms
-- motion.css: crossfade .vista-fundido (320ms ease), prefers-reduced-motion respeta
-- motion.css: blur-word y gradual-blur desactivados en reduce-motion
-- MainLayout.razor: wrap @Body en <div class="vista-fundido" @key="_rutaActual"> para crossfade navegación
-- RepisaLibros.razor: wrap cada vista (lomos/portadas) en .vista-fundido @key para crossfade al cambiar vista
-- otium-crossfade.js: WAAPI crossfade 320ms en enhancedload de Blazor, solo no-preference
-- Build clean, 74 tests pass, all 11 resources HTTP 200

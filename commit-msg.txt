@@ -1,7 +1,0 @@
-Fase 3: fondo vivo - papel con relieve, luz de lampara, fibra
-
-- MainLayout.razor: added <div class="fondo-vivo" aria-hidden="true"><i class="papel"></i><i class="luz"></i><i class="fibra"></i></div> after header
-- texture.css: new file with CSS variables (--mesa, --hoja, --luz, --relieve, --mezcla), dark/light themes, SVG filter for paper texture, radial gradient lamp light following cursor, fiber mask, ficha hover lift
-- otium-fondo.js: new module, follows cursor with inertia, respects prefers-reduced-motion and pointer:fine
-- App.razor: added otium-fondo.js as script (not module), texture.css linked
-- Build clean, 74 tests pass, all 9 resources HTTP 200

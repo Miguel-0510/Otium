@@ -1,6 +1,0 @@
-Fix: nav-luz CSS + texture.css contrast (tema claro)
-
-- MainLayout.razor.css: added .nav-luz styles (linear gradient + radial glow, transition, prefers-reduced-motion)
-- texture.css: light theme contrast adjustments (--mesa #EDE3CC, --relieve .28, --hoja #F5EDDA, --tarjeta #F5EDDA)
-- Added subtle paper grain to .ficha and .repisa in light theme (SVG filter, fine noise)
-- Build clean, 74 tests pass, all 9 resources HTTP 200

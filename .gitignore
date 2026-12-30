@@ -487,3 +487,7 @@ Data/app.db*
 *.db-wal
 
 appsettings.Development.json
+
+# Archivos temporales de trabajo (no subir al repositorio)
+/commit-msg*.txt
+/aplicar-otium*.cs

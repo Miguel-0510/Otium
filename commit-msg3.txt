@@ -1,8 +1,0 @@
-Fase 4: Espacios vacíos - responsive, grabados, repisas multi-fila
-
-- tokens.css: --ancho-contenido clamp(1180px, 72vw, 1560px); grabados variables (--grabado-estante, --grabado-diario, --grabado-glosario, --grabado-amigos)
-- components.css: html font-size clamp(16px, 0.35vw+11px, 19px); --ancho-contenido clamp; @media (min-width: 1600px) body::after with mask: var(--grabado)
-- RepisaLibros.razor: added repisa-multi (flex-wrap) and portadas-multi (grid auto-fill minmax(140px,1fr))
-- RepisaLibros.razor.css: .repisa-multi (flex-wrap), .portadas-multi (grid auto-fill minmax(140px,1fr)), responsive breakpoints
-- tokens.css: --ancho-contenido clamp(1180px, 72vw, 1560px); grabados variables (--grabado-estante, --grabado-diario, --grabado-glosario, --grabado-amigos)
-- Build clean, 74 tests pass, all 9 resources HTTP 200"
