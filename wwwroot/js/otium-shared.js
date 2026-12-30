@@ -31,3 +31,7 @@ export async function end(coverSel, titleSel) {
   try { await cover?.querySelector('img')?.decode(); } catch { }
   finish(); finish = null;
 }
+
+if (typeof window !== 'undefined') {
+  window.otiumShared = { begin, end };
+}
