@@ -68,7 +68,7 @@
         <p class="resumen">@Resumen()</p>
     </section>
 
-    @if (seleccionado is not null && !libroAbierto)
+    @if (seleccionado is not null)
     {
         <section class="ficha">
             <FichaDetalleLibro Libro="@seleccionado" UsuarioId="@usuarioId" />
@@ -147,7 +147,12 @@
 
     @if (libroAbierto && seleccionado is not null)
     {
-        <LibroAbierto Libro="@seleccionado" UsuarioId="@usuarioId" OnCerrar="CerrarLibroAbierto" />
+        <LibroAbierto Libro="@seleccionado"
+                      UsuarioId="@usuarioId"
+                      OnCerrar="CerrarLibroAbierto"
+                      OnLibroActualizado="OnLibroActualizadoDesdeLibro"
+                      OnEntradaAgregada="OnEntradaAgregadaDesdeLibro"
+                      OnEntradaEliminada="OnEntradaEliminadaDesdeLibro" />
     }
 
 </div>
@@ -219,6 +224,32 @@ private string? glosarioDrawerLibro;
     private void CerrarLibroAbierto()
     {
         libroAbierto = false;
+    }
+
+    private void OnLibroActualizadoDesdeLibro(LibroDTO libro)
+    {
+        var idx = libros.FindIndex(l => l.Id == libro.Id);
+        if (idx >= 0)
+        {
+            var actualizados = new List<LibroDTO>(libros) { [idx] = libro };
+            libros = actualizados;
+        }
+
+        seleccionado = libro;
+    }
+
+    private void OnEntradaAgregadaDesdeLibro(EntradaLectura entrada)
+    {
+        if (entradasLectura.All(e => e.Id != entrada.Id))
+        {
+            entradasLectura.Add(entrada);
+        }
+    }
+
+    private void OnEntradaEliminadaDesdeLibro(int entradaId)
+    {
+        entradasLectura.RemoveAll(e => e.Id == entradaId);
+        entradasExpandidas.Remove(entradaId);
     }
 
     private async Task AbrirLibro()

@@ -2,7 +2,7 @@
 // Crossfade, BlurText, Gradual Blur
 // Requiere anime.js (ESM) en ./lib/animejs/anime.esm.js
 
-import { animate as anime, Timeline, Timer, createSpring, createTimeline, createTimer, ease, eases, stagger, scrollContainers, utils } from '/lib/animejs/anime.esm.js';
+import { animate as anime, Timeline, Timer, createSpring, createTimeline, createTimer, eases, stagger, scrollContainers, utils } from '/lib/animejs/anime.esm.js';
 
 // Exponer API pública INMEDIATAMENTE (antes de cualquier otra lógica)
 window.otiumMotion = window.otiumMotion || {};
