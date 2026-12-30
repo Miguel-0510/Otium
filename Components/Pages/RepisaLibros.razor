@@ -1,5 +1,6 @@
 @using Otium.Models
 @using Otium.Models.DTOs
+@inject IJSRuntime JS
 
 <div class="repisa-contenedor">
     <div class="cambio-vista">
@@ -20,7 +21,9 @@
             {
                 <button class="lomo @(libro == LibroSeleccionado ? "elegido" : "")"
                         aria-label="@libro.Titulo"
-                        @onclick="() => SeleccionarLibro(libro)">
+                        @onclick="() => SeleccionarLibro(libro)"
+                        data-portada="@libro.Id"
+                        data-titulo="@libro.Id">
                     <span>@libro.Titulo</span>
                 </button>
             }
@@ -38,7 +41,9 @@
             {
                 <button class="tarjeta-libro @(libro == LibroSeleccionado ? "elegido" : "")"
                         aria-label="@libro.Titulo"
-                        @onclick="() => SeleccionarLibro(libro)">
+                        @onclick="() => SeleccionarLibro(libro)"
+                        data-portada="@libro.Id"
+                        data-titulo="@libro.Id">
                     <span class="caratula">
                         @if (libro.PortadaUrl != "")
                         {
@@ -82,6 +87,9 @@
 
     private async Task SeleccionarLibro(LibroDTO libro)
     {
+        var coverSel = $"[data-portada=\"{libro.Id}\"]";
+        var titleSel = $"[data-titulo=\"{libro.Id}\"]";
+        await JS.InvokeVoidAsync("otiumShared.begin", coverSel, titleSel);
         await LibroSeleccionadoChanged.InvokeAsync(libro);
     }
 

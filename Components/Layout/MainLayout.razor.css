@@ -87,44 +87,30 @@
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding: 8px 11px;
+    justify-content: center;
+    gap: 0;
+    width: 44px;
+    height: 44px;
+    min-height: 0;
+    padding: 0;
     font-weight: 600;
     color: var(--tinta);
     text-decoration: none;
     border-radius: var(--radio);
     transition: color var(--mov-rapido) ease;
+    transform-origin: top center;
 }
 
-.menu-principal ::deep .enlace-nav::after {
-    content: "";
-    position: absolute;
-    left: 11px;
-    right: 11px;
-    bottom: 5px;
-    height: 2px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform var(--mov-medio) var(--ease-editorial);
+.menu-principal ::deep .enlace-nav .icono {
+    width: 24px;
+    height: 24px;
+    flex: none;
 }
 
 .menu-principal ::deep .enlace-nav:hover,
 .menu-principal ::deep .enlace-nav:focus-visible,
 .menu-principal ::deep .enlace-nav.activo {
     color: var(--enlace);
-}
-
-.menu-principal ::deep .enlace-nav:hover::after,
-.menu-principal ::deep .enlace-nav:focus-visible::after,
-.menu-principal ::deep .enlace-nav.activo::after {
-    transform: scaleX(1);
-}
-
-.menu-principal ::deep .enlace-nav .icono {
-    width: 19px;
-    height: 19px;
 }
 
 .menu-utilidades {

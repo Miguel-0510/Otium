@@ -70,3 +70,7 @@ export function dispose() {
   document.documentElement.removeEventListener('pointerleave', onLeave);
   cancelAnimationFrame(frame); frame = 0; active = null; docks.clear();
 }
+
+if (typeof window !== 'undefined') {
+  init();
+}

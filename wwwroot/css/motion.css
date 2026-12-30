@@ -120,13 +120,16 @@
 }
 [data-dock-item] {
     position: relative;
-    width: 32px;
-    height: 32px;
     transform-origin: bottom center;
 }
 [data-dock-item][data-dock-near] {
     border-color: #B8892B;
     box-shadow: 0 0 14px rgb(184 137 43 / .45);
+}
+
+/* Top nav (cabeza): crece hacia abajo */
+[data-dock].menu-principal [data-dock-item] {
+    transform-origin: top center;
 }
 
 /* ==========================================================================

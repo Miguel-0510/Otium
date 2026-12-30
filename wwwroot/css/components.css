@@ -130,33 +130,6 @@ textarea {
     background: var(--tinte);
 }
 
-/* Tooltip para iconos sin texto */
-.boton-icono[title] {
-    position: relative;
-}
-.boton-icono[title]::after {
-    content: attr(title);
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%) translateY(-8px);
-    padding: 4px 8px;
-    font-size: var(--escala-xs);
-    font-weight: 500;
-    color: var(--texto-sobre-verde);
-    background: var(--tinta);
-    border-radius: var(--radio-sm);
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 160ms var(--ease-editorial), transform 160ms var(--ease-editorial);
-    z-index: 100;
-}
-.boton-icono[title]:hover::after {
-    opacity: 1;
-    transform: translateX(-50%) translateY(-4px);
-}
-
 /* ---------- Fichas y secciones ---------- */
 .ficha {
     align-self: start;
