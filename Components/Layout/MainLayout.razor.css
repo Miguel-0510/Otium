@@ -72,7 +72,6 @@
     font-style: italic;
     line-height: 1.2;
     color: var(--tinta-suave);
-    border-left: 1px solid var(--filete);
     white-space: nowrap;
 }
 
