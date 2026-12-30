@@ -5,13 +5,14 @@ services:
       dockerfile: Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      # Program.cs fija la URL con PORT (por defecto 8080); no se usa ASPNETCORE_URLS.
+      # Program.cs respeta ASPNETCORE_URLS si existe; aqui no se define y escucha en 0.0.0.0:PORT.
       PORT: "8080"
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-otium};Username=${POSTGRES_USER:-otium};Password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env};Pooling=true"
       DataProtection__KeysPath: /data/keys
       Seguridad__PermitirHttp: "false"
       # La app no publica puerto al host: solo Caddy alcanza app:8080 por la red edge.
-      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      # Confia en la IP estatica de Caddy en la red edge (no se confia en cualquier proxy).
+      Proxy__KnownProxies__0: "172.30.0.2"
       Sitio__UrlPublica: ${SITE_URL:-https://localhost}
       Respaldos__RutaEstado: /data/ultimo-respaldo.json
       Definiciones__ApiKey: ${DEFINICIONES_API_KEY:-}
@@ -95,7 +96,8 @@ services:
       app:
         condition: service_started
     networks:
-      - edge
+      edge:
+        ipv4_address: 172.30.0.2
     restart: unless-stopped
     deploy:
       resources:
@@ -118,5 +120,8 @@ volumes:
 
 networks:
   edge:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
   backend:
     internal: true

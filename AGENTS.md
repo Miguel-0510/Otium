@@ -145,6 +145,7 @@ Services/
   BackupService.cs                Estado del último respaldo para /health
   SaludRespaldoCheck.cs           Health check de respaldo (caduca a las 48 h)
 ops/
+  host/preparar-vps.sh            Host Debian 13: UTC, auto-upgrades, fail2ban, SSH clave y ufw
   respaldos/                      Scripts de host: pg_dump+age, restic/B2, cron y Sentry
 wwwroot/
   css/tokens.css                   Tokens del sistema "Cuaderno de lector" (claro/oscuro) y aliases
@@ -279,14 +280,15 @@ Relaciones relevantes en `Data/ApplicationDbContext.cs`:
 - **Brevo HTTP API:** envío de enlaces de recuperación con `POST https://api.brevo.com/v3/smtp/email`, autenticación `api-key` y cuerpo JSON (`sender`, `to`, `subject`, `htmlContent`).
 - **PWA:** el service worker solo guarda la página de aviso sin conexión. La app requiere conexión, por diseño.
 
-### 6.6 Despliegue dual: Tailscale local y VPS Oracle
+### 6.6 Despliegue: Tailscale local, Docker Compose y VPS Oracle
 
-La app soporta dos modos sin cambiar el código:
+La app soporta los tres modos sin cambiar el código:
 
 | Modo | Entorno | Kestrel | TLS | Configuración clave |
 |---|---|---|---|---|
 | Local/Tailscale | `Development` o `Production` | HTTP en la interfaz Tailscale | Tailscale cifra el transporte | `Seguridad__PermitirHttp=true` si se usa `Production` |
-| VPS Oracle (Ubuntu ARM64) | `Production` | `http://127.0.0.1:5000` | Caddy/Nginx con certificado automático | `Seguridad__PermitirHttp=false`, `Proxy__KnownProxies__0=127.0.0.1` |
+| Docker Compose (R-03/R-04) | `Production` | `http://0.0.0.0:8080` (`PORT`) | Caddy 80/443 con TLS automático | `Seguridad__PermitirHttp=false`, `Proxy__KnownProxies__0=172.30.0.2` |
+| VPS Oracle (Ubuntu ARM64, legado) | `Production` | `http://127.0.0.1:5000` | Caddy/Nginx con certificado automático | `Seguridad__PermitirHttp=false`, `Proxy__KnownProxies__0=127.0.0.1` |
 
 Reglas de compatibilidad:
 
@@ -294,26 +296,37 @@ Reglas de compatibilidad:
 - `Sitio:UrlPublica` debe ser la URL externa real (por ejemplo, `https://pc.tail29325a.ts.net` con Tailscale Funnel o el dominio del VPS). Se usa para construir los enlaces de recuperación de contraseña; si está vacío, se usa la URL de la petición.
 - `UseHttpsRedirection`, `UseHsts` y cookies `Secure` solo se activan cuando `exigirHttps` es verdadero: `Production` y `Seguridad:PermitirHttp=false`.
 - En local sobre Tailscale se puede ejecutar en `Development` (recomendado) o en `Production` con `Seguridad__PermitirHttp=true`; en este último caso las cookies usan `SameAsRequest`.
-- En el VPS con Docker (R-03), `app` no publica puertos: solo Caddy (80/443) lo alcanza por la
-  red `edge`; Postgres vive en la red `backend` interna. En un host sin Docker, Kestrel no debe
-  escuchar en `0.0.0.0`; el proxy inverso termina TLS y reenvía a loopback.
+- En el VPS con Docker (R-03/R-04), `app` no publica puertos: solo Caddy (80/443) lo alcanza
+  por la red `edge` (`172.30.0.0/24`, Caddy en `172.30.0.2`); `app` confía solo en esa IP vía
+  `Proxy__KnownProxies__0=172.30.0.2`. Postgres vive en la red `backend` interna. En un host
+  sin Docker, Kestrel no debe escuchar en `0.0.0.0` (`ASPNETCORE_URLS=http://127.0.0.1:5000`)
+  y el proxy confía por loopback.
+- Preparación del VPS: `ops/host/preparar-vps.sh` (idempotente; UTC, `unattended-upgrades`,
+  `fail2ban`, SSH por clave si hay `authorized_keys`, `ufw` 22/80/443). Ver
+  `DOCS/despliegue.md` §4.1; pendiente ejecutarlo cuando exista el VPS definitivo.
 - `Program.cs` respeta `ASPNETCORE_URLS` si está definido (host con proxy en loopback); si no,
   escucha en `http://0.0.0.0:{PORT}` (por defecto 8080). En Docker/PaaS se usa `PORT` y el
   compose y el `HEALTHCHECK` comparten el mismo valor.
 - Las claves de Data Protection (filesystem o tabla `DataProtectionKeys`) y la base de datos deben vivir fuera de la carpeta de publicación (`DataProtection__KeysPath` si se usa y `ConnectionStrings__DefaultConnection`).
 - El CSP ya declara `wss:`; el proxy debe permitir WebSocket para Blazor Server.
 
-Ejemplo de variables en el VPS:
+Ejemplo de variables en un VPS sin Docker (proxy en loopback):
 
 ```bash
 ASPNETCORE_ENVIRONMENT=Production
 ASPNETCORE_URLS=http://127.0.0.1:5000
-ConnectionStrings__DefaultConnection="Data Source=/var/lib/otium/app.db"
+ConnectionStrings__DefaultConnection="Host=127.0.0.1;Port=5432;Database=otium;Username=otium;Password=<secreto>"
 DataProtection__KeysPath=/var/lib/otium/keys
 Seguridad__PermitirHttp=false
 Proxy__KnownProxies__0=127.0.0.1
 Sitio__UrlPublica=https://otium.example.com
+Respaldos__RutaEstado=/var/lib/otium/ultimo-respaldo.json
 ```
+
+En Docker Compose las variables se definen en `.env` (ver `.env.example` y
+`DOCS/despliegue.md` §3-4.1): `POSTGRES_*`, `SITE_ADDRESS`, `SITE_URL`, claves externas y
+`OTIUM_DATA_DIR` opcional; el compose traduce a `PORT=8080`,
+`Proxy__KnownProxies__0=172.30.0.2` y `ConnectionStrings__DefaultConnection`.
 
 ### 6.7 Render + PostgreSQL
 
@@ -420,7 +433,7 @@ La separación actual es **aceptable para beta privada**, no para un diseño por
 | README / LICENSE / CHANGELOG | Parcial | `README.md` y `CHANGELOG.md` existen; falta `LICENSE` |
 | `.editorconfig` / `global.json` | No | Sin convenciones ni SDK fijado |
 | Secretos fuera del repo | Sí | Credenciales locales movidas a User Secrets; `appsettings.Development.json` saneado. Rotación pendiente por el propietario |
-| HTTPS/TLS de entrada | Sí (código) | Proxy TLS + `ForwardedHeaders`; pendiente verificar en el despliegue de Hetzner (R-04); el VPS Oracle es legado |
+| HTTPS/TLS de entrada | Sí (código/repo) | Proxy TLS + `ForwardedHeaders`; R-04 listo para VPS (`ops/host/preparar-vps.sh`, `Proxy__KnownProxies__0=172.30.0.2`); pendiente verificar en Hetzner cuando exista VPS; el VPS Oracle es legado |
 | Rate limiting | Sí | HTTP en login/registro/recuperación y cuotas por usuario en amistades/definiciones |
 | Confirmación de correo | Parcial | Opción B: confirmación opcional; el correo solo se envía al recuperar contraseña |
 | Recuperación de contraseña | Sí | Funciona sin exigir `EmailConfirmed`; enlaces construidos con `Sitio:UrlPublica`; probado con `IEmailSender` falso |

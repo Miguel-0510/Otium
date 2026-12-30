@@ -290,6 +290,15 @@ medir el tamaño de la imagen final (< 300 MB).
 
 ### R-04 — VPS y red
 
+**Estado:** parcial (2026-12-30). **Sin VPS todavia**, por lo que no se ejecutaron los pasos de
+aprovisionamiento. Hecho en repositorio: `ops/host/preparar-vps.sh` (Debian 13: UTC/NTP,
+`unattended-upgrades`, `fail2ban`, SSH por clave si hay `authorized_keys`, `ufw` 22/80/443);
+`docker-compose.yml` confia solo en la IP estatica de Caddy (`172.30.0.2` en `edge`) con
+`Proxy__KnownProxies__0`, mantiene `Seguridad__PermitirHttp=false` y `Sitio__UrlPublica` por
+`.env`; `Caddyfile` documenta WebSocket y `Range` por `reverse_proxy`; guia en
+`DOCS/despliegue.md` §4.1. **Pendiente en VPS:** aprovisionar Hetzner, ejecutar el script,
+DNS/TLS real, decidir Cloudflare con prueba real, staging Oracle y verificar la aceptacion.
+
 **Pasos.**
 1. Hetzner CX22 (Falkenstein/Helsinki), Debian 13, SSH por clave, `ufw` (22/80/443).
 2. Caddy como proxy TLS: `Kestrel` en `127.0.0.1:5000`, WebSocket y `Range` habilitados.

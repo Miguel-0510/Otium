@@ -4,6 +4,13 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 
 ## [No publicado] - 2026-12-30
 
+### R-04 — VPS y red (parcial, sin VPS todavía)
+- Nuevo `ops/host/preparar-vps.sh` (Debian 13, idempotente): UTC/NTP, `unattended-upgrades`, `fail2ban`, SSH por clave si hay `authorized_keys` y `ufw` con 22/tcp, 80/tcp, 443/tcp y 443/udp.
+- El compose deja de confiar en cualquier proxy: red `edge` con subred `172.30.0.0/24`, Caddy en `172.30.0.2` y `Proxy__KnownProxies__0=172.30.0.2`; se mantienen `Seguridad__PermitirHttp=false` y `Sitio__UrlPublica` por entorno.
+- `Caddyfile` documenta WebSocket y `Range` mediante `reverse_proxy`.
+- `DOCS/despliegue.md` §4.1 recoge el aprovisionamiento del host y lo que queda pendiente de verificar en VPS (TLS, cookies, SignalR, `/health`, Cloudflare y staging Oracle).
+- Pendiente de ejecución real al no disponer todavía del VPS definitivo.
+
 ### R-03 — Docker endurecido
 - `Dockerfile`: usuario no root `app` (UID/GID 1654) con `/data` propio, `curl` instalado para el healthcheck, SDK y runtime ASP.NET fijados por digest, publish con `--no-restore` y variables coherentes con el csproj.
 - `docker-compose.yml`: servicios `app`, `postgres` y `caddy`; `app` sin puerto publicado, Postgres en red `backend` interna, Caddy en 80/443, imágenes por digest, `restart: unless-stopped`, límites de CPU/memoria y logs `json-file` rotados (10 MB × 5).
