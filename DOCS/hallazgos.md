@@ -40,7 +40,7 @@ Esfuerzo: **S** < 2 h · **M** 2–6 h · **L** 1–2 días · **XL** +2 días o
 | ID | Hallazgo | Prioridad | Esfuerzo | Estado |
 |---|---|---|---|---|
 | F-01 | La cuota diaria de glosario se consume aunque el modelo falle | P1 | S | [ ] |
-| F-02 | `BackupService` asume SQLite (`File.Copy`); rompe con PostgreSQL y silencia errores de retención | P1 | M | [x] |
+| F-02 | `BackupService` asume SQLite (`File.Copy`); rompe con PostgreSQL y silencia errores de retención | P1 | M | [ ] |
 | F-03 | `/terminos` aún cita "Gemini de Google" como proveedor de IA | P1 | S | [ ] |
 | F-04 | `robots.txt` declara `sitemap.xml` inexistente; `security.txt` con dominio placeholder desalineado de `/soporte` | P1 | S | [ ] |
 | F-05 | Errores de alta de libro/travesía invisibles para el usuario (estados muertos en `Estantes.razor`) | P1 | S | [ ] |
@@ -87,13 +87,7 @@ sí se mantiene ante palabras duplicadas válidas y abuso real.
 
 ### F-02 — Respaldos: asumen SQLite y silencian errores de retención
 
-**Estado:** [x] Resuelto por R-02 (2026-12-30) · **Esfuerzo:** M · **Lugar:** `Services/BackupService.cs`
-
-**Resolución (R-02):** se eliminó `CrearRespaldoAsync` y la retención silenciosa. Los respaldos
-se generan en el host con `pg_dump` + `age` y `restic` hacia Backblaze B2 (`ops/respaldos`);
-`BackupService` verifica el estado del último respaldo y `/health` falla si supera 48 h,
-registrando `Warning` ante errores. `VerificarIntegridadAsync()` se mantiene para SQLite.
-Pruebas en `RespaldosTests`; procedimiento en `DOCS/respaldos.md`.
+**Estado:** [ ] Pendiente · **Esfuerzo:** M · **Lugar:** `Services/BackupService.cs:33-74`
 
 **Problema:**
 1. `CrearRespaldoAsync` hace `PRAGMA wal_checkpoint(TRUNCATE)` + `File.Copy` de la BD

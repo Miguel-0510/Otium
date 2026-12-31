@@ -35,8 +35,7 @@ documentación y qué está obsoleto, en [`DOCS/README.md`](DOCS/README.md).
 - Glosario personal con definiciones de GLM-5.3-Flash (Z.ai), con caché y circuit breaker.
 - Amigos por código de 6 caracteres; compartir estantes opcional; bloquear.
 - Tema claro/oscuro, PWA instalable, eliminación de cuenta y exportación de datos.
-- `/health` JSON (base de datos y antigüedad del último respaldo), Sentry opcional,
-  `robots.txt` y `security.txt`.
+- `/health`, Sentry opcional, `robots.txt` y `security.txt`.
 
 ## Arranque rápido
 

@@ -238,13 +238,6 @@ integración siguen verdes con SQLite y con PostgreSQL.
 
 ### R-02 — Respaldos y restauración verificada
 
-**Estado:** implementado (2026-12-30). `BackupService` es un *wrapper* del estado del último
-respaldo y `/health` falla si supera 48 h; `File.Copy` y la retención silenciosa se
-eliminaron. Los scripts de host (`pg_dump` + `age`, `restic` en B2, retención 7/4/6, cron y
-alerta a Sentry) viven en `ops/respaldos` y el procedimiento está en `DOCS/respaldos.md`.
-Pendiente validar el ciclo real contra PostgreSQL, Backblaze B2 y el VPS en R-04, incluida la
-primera prueba mensual de restauración.
-
 **Problema.** `BackupService` asume SQLite (`PRAGMA wal_checkpoint` + `File.Copy`) y silencia
 errores de retención (F-02). En el VPS hay tres cosas que respaldar: base de datos, archivos
 de libros y llavero de Data Protection.

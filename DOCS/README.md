@@ -37,7 +37,7 @@ Estados posibles de un documento:
 | [`catalogo.md`](catalogo.md) | Objetivo | Catálogo de dominio público, fuentes y licencias de archivo | Catálogo (Fase 2) |
 | [`monetizacion.md`](monetizacion.md) | Objetivo | Planes, cuotas, cobro, estados de cuenta | Cobro (Fase 3) |
 | [`despliegue.md`](despliegue.md) | Objetivo | Hetzner, Docker Compose, Caddy, PostgreSQL, CI/CD | Infraestructura (Fases 0 y 4) |
-| [`respaldos.md`](respaldos.md) | Vigente | PostgreSQL + `age` + `restic`/B2, verificación y restauración | RPO/RTO y restauración |
+| [`respaldos.md`](respaldos.md) | Mixto | Respaldo actual SQLite y objetivo PostgreSQL + restic | RPO/RTO y restauración |
 | [`licencias.md`](licencias.md) | Vigente | Licencias de contenido, dependencias y atribuciones | Cumplimiento de licencias |
 | [`hallazgos.md`](hallazgos.md) | **Histórico** | Auditoría F-xx del 2026-10-23/28 | Trazabilidad de la deuda técnica |
 | [`ficha-tecnica.md`](ficha-tecnica.md) | **Histórico** | Ficha técnica del 2026-10-28 (pre-plan) | Foto del estado anterior |
@@ -53,6 +53,7 @@ Estados posibles de un documento:
 | `ficha-tecnica.md` | Describe un producto sin lector ni catálogo, con Render como único despliegue y 65 pruebas (hoy 68) | Marcado histórico. Lo vigente está en `AGENTS.md` §2 y §6 y en `despliegue.md` |
 | `requerimientos_otium.md` | SRS de la beta: alcance sin lectura integrada, sin monetización y sin TWA | Marcado histórico. El alcance vigente está en `producto.md` y el plan en `ROADMAP.md` |
 | `hallazgos.md` | Era el `ROADMAP.md` antiguo; se llamaba "plan de trabajo vigente" | Renombrado y marcado histórico; el plan vigente es `../ROADMAP.md` |
+| `respaldos.md` | Solo cubre SQLite; el objetivo es PostgreSQL + restic + B2 | Ampliado con la sección objetivo |
 
 Nada se borra: un documento histórico con banner claro cuesta menos que perder la evidencia.
 
