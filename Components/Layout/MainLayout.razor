@@ -1,6 +1,5 @@
 ﻿@inherits LayoutComponentBase
 @using Microsoft.AspNetCore.Components.Authorization
-@inject NavigationManager Nav
 
 <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
 
@@ -71,14 +70,8 @@
 
 <main id="contenido" class="contenido">
     <AvisoBienvenida @rendermode="InteractiveServer" />
-    <div class="vista-fundido" @key="@_rutaActual">
-        @Body
-    </div>
+    @Body
 </main>
-
-@code {
-    private string _rutaActual => new Uri(Nav.Uri).AbsolutePath;
-}
 
 <footer class="pie-app">
     <div class="pie-interior">
