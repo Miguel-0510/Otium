@@ -1,17 +1,18 @@
 @using Otium.Models
 @using Otium.Models.DTOs
 @using Otium.Components.Shared
+@inject IJSRuntime JS
 
 @if (Libro is not null)
 {
     <div class="cabecera">
         @if (!string.IsNullOrEmpty(Libro.PortadaUrl))
         {
-            <img class="portada" src="@Libro.PortadaUrl" alt="Portada de @Libro.Titulo" />
+            <img class="portada" src="@Libro.PortadaUrl" alt="Portada de @Libro.Titulo" data-portada="@Libro.Id" />
         }
         else
         {
-            <CubiertaTipografica Titulo="@Libro.Titulo" Autor="@Libro.Autor" Semilla="@Libro.Id" ClaseAdicional="portada-tipografica" />
+            <CubiertaTipografica Titulo="@Libro.Titulo" Autor="@Libro.Autor" Semilla="@Libro.Id" class="portada-tipografica" data-portada="@Libro.Id" />
         }
         <div>
             <h2 class="titulo-libro" data-titulo="@Libro.Id">@Libro.Titulo</h2>
@@ -30,4 +31,14 @@ else
 
     [Parameter]
     public string UsuarioId { get; set; } = "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Libro is not null)
+        {
+            var coverSel = $"[data-portada=\"{Libro.Id}\"]";
+            var titleSel = $"[data-titulo=\"{Libro.Id}\"]";
+            await JS.InvokeVoidAsync("otiumShared.end", coverSel, titleSel);
+        }
+    }
 }

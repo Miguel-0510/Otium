@@ -1,5 +1,6 @@
 @using Otium.Models
 @using Otium.Models.DTOs
+@inject IJSRuntime JS
 
 <div class="repisa-contenedor" style="--grabado: var(--grabado-estante);">
     <div class="cambio-vista">
@@ -90,6 +91,9 @@
 
     private async Task SeleccionarLibro(LibroDTO libro)
     {
+        var coverSel = $"[data-portada=\"{libro.Id}\"]";
+        var titleSel = $"[data-titulo=\"{libro.Id}\"]";
+        await JS.InvokeVoidAsync("otiumShared.begin", coverSel, titleSel);
         await LibroSeleccionadoChanged.InvokeAsync(libro);
     }
 
