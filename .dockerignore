@@ -3,14 +3,7 @@
 .git/
 .vs/
 .github/
-.playwright-mcp/
-vacios/
 tests/
-ops/
-DOCS/
 Data/app.db*
 appsettings.Development.json
-.env
-.env.*
 *.user
-*.md

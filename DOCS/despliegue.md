@@ -1,9 +1,7 @@
 # Despliegue y operación
 
 - **Estado:** mixto. La sección 2 describe lo que corre hoy; el resto es el objetivo (Fases 0 y 4).
-  R-03 dejó preparados `Dockerfile`, `docker-compose.yml` y `Caddyfile`; falta validarlos en el
-  VPS de R-04.
-- **Última revisión:** 2026-12-30
+- **Última revisión:** 2026-12-19
 - **Tareas:** R-02 a R-08, R-50 en [`../ROADMAP.md`](../ROADMAP.md)
 
 ---
@@ -16,7 +14,7 @@ nada depende de una plataforma PaaS concreta.
 ```text
 Internet ─► Caddy :80/:443 (TLS, HTTP/2, Range, WebSocket)
                │
-               ├─► app :8080  (ASP.NET Core + Blazor Server)
+               ├─► app :5000  (ASP.NET Core + Blazor Server)
                │      ├─► postgres :5432 (red interna, sin puerto público)
                │      └─► /data (libros, claves si aplica)
                └─► restic (cron del host) ─► Backblaze B2
@@ -39,7 +37,6 @@ Internet ─► Caddy :80/:443 (TLS, HTTP/2, Range, WebSocket)
 | Local | `dotnet run`; SQLite en `Data/app.db`; `https://localhost:7111` |
 | Tailscale | HTTP en la interfaz privada; `Seguridad__PermitirHttp=true` si corre en `Production` |
 | Render | `Production`; PostgreSQL; esquema por migraciones Npgsql; claves en tabla `DataProtectionKeys` |
-| Docker Compose (R-03) | `app` + `postgres` + `caddy` con imágenes por digest; pendiente de validar en Hetzner (R-04) |
 | VPS Oracle (legado) | `Production`; Kestrel en loopback; Caddy/Nginx delante; pendiente de verificar |
 
 > El despliegue en Render y el VPS Oracle son **transitorios**. La migración a Hetzner es R-04 y
@@ -47,40 +44,18 @@ Internet ─► Caddy :80/:443 (TLS, HTTP/2, Range, WebSocket)
 
 ## 3. Contenedores
 
-`docker-compose.yml` en la raíz levanta los tres servicios; `Caddyfile` define el proxy.
-
 | Servicio | Imagen | Notas |
 |---|---|---|
-| `caddy` | `caddy:2-alpine` fijada por digest | Puertos 80/443; TLS automático; `reverse_proxy app:8080` con WebSocket |
-| `app` | build multi-stage del `Dockerfile` | Usuario **no root** `app` (UID/GID 1654), `/data` propio, `PORT=8080`, `HEALTHCHECK` contra `/health` |
-| `postgres` | `postgres:16-alpine` fijada por digest | Solo red `backend` interna, sin puerto publicado; volumen dedicado; contraseña por `.env` |
+| `caddy` | `caddy:2-alpine` fijada por digest | Puertos 80/443; configuración en el repositorio |
+| `app` | build multi-stage del `Dockerfile` | Usuario **no root**, `/data` con propietario correcto, `HEALTHCHECK` contra `/health` |
+| `postgres` | `postgres:16-alpine` fijada por digest | Sin puerto publicado; volumen dedicado; contraseña por secreto |
 
 Reglas:
 
-- Un solo volumen lógico `/data` para libros y claves: el host monta
-  `${OTIUM_DATA_DIR:-/srv/otium/data}` en `/data`. El directorio debe pertenecer al UID/GID
-  1654 (`app`) para que el proceso no root escriba.
-- `app` no publica puertos al host: solo Caddy lo alcanza por la red `edge`. `postgres` solo
-  está en la red `backend` (`internal: true`).
-- Límites de memoria y CPU declarados en los tres servicios; `restart: unless-stopped`.
-- Logs con rotación (`json-file`, 10 MB × 5 archivos por servicio); sin logs dentro del contenedor.
+- Un solo volumen lógico `/data` para libros y claves; nada se escribe fuera.
+- Límites de memoria y CPU declarados; `restart: unless-stopped`.
+- Logs a `journald` con rotación; sin logs dentro del contenedor.
 - Imágenes fijadas por digest para que un `pull` no cambie el sistema sin querer.
-- `Program.cs` respeta `ASPNETCORE_URLS` si está definido (host con proxy en loopback); si no,
-  escucha en `http://0.0.0.0:{PORT}`. El compose usa `PORT=8080` y el healthcheck de la imagen
-  comparte ese valor; no se define `ASPNETCORE_URLS` en el compose.
-
-Arranque:
-
-```bash
-sudo install -d -m 0750 -o 1654 -g 1654 /srv/otium/data
-cp .env.example .env && chmod 600 .env   # completar secretos
-docker compose up -d --build
-docker compose ps
-```
-
-En el primer arranque `/health` responde `503` porque todavía no existe
-`/data/ultimo-respaldo.json`; tras el primer `ops/respaldos/backup.sh` la comprobación pasa a
-`Healthy`. El `depends_on` de Caddy usa `service_started` para no bloquear ese primer arranque.
 
 ## 4. Configuración
 
@@ -88,11 +63,11 @@ Variables de entorno (nunca en el repositorio):
 
 ```bash
 ASPNETCORE_ENVIRONMENT=Production
-PORT=8080
-ConnectionStrings__DefaultConnection="Host=postgres;Port=5432;Database=<bd>;Username=<usuario>;Password=<secreto>;Pooling=true"
+ASPNETCORE_URLS=http://0.0.0.0:5000
+ConnectionStrings__DefaultConnection="Host=postgres;Database=<bd>;Username=<usuario>;Password=<secreto>"
 DataProtection__KeysPath=/data/keys
 Seguridad__PermitirHttp=false
-ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+Proxy__KnownProxies__0=<IP del contenedor Caddy>
 Sitio__UrlPublica=https://<dominio>
 Definiciones__ApiKey=<secreto>
 Brevo__ApiKey=<secreto>
@@ -101,15 +76,10 @@ Respaldos__RutaEstado=/data/ultimo-respaldo.json
 ```
 
 - `ForwardedHeaders` debe confiar en el proxy; si no, `exigirHttps`, HSTS y cookies `Secure` no
-  funcionan con TLS terminado en Caddy. En el compose se usa
-  `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` porque Caddy tiene IP dinámica en la red `edge` y
-  `app` no publica puertos; en un host sin Docker, usar `Proxy__KnownProxies__0=127.0.0.1`.
-- `SITE_ADDRESS` lo consume `Caddyfile`; `SITE_URL` alimenta `Sitio:UrlPublica`. Para un
-  dominio real, ambos deben coincidir (`otium.example.com` / `https://otium.example.com`).
-- Los secretos viven en `.env` en el host (`chmod 600`, ignorado por Git) o en el gestor de
-  secretos del CI. `.env.example` solo contiene marcadores.
+  funcionan con TLS terminado en Caddy.
+- Los secretos viven en un `.env` fuera del repositorio o en el gestor de secretos del CI.
 - Cambiar la contraseña de Postgres exige actualizar el `.env` y reiniciar `app`, no recrear el
-  volumen. Evitar `;` en la contraseña porque la cadena de conexión va en el entorno.
+  volumen.
 - Los respaldos diarios los ejecuta el host con `ops/respaldos/backup.sh` (cron); el archivo
   de estado que lee `/health` se configura con `Respaldos__RutaEstado` y se crea en el mismo
   volumen que ve la aplicación. Ver [`respaldos.md`](respaldos.md).

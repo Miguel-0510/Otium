@@ -264,16 +264,6 @@ refleja el estado del último respaldo; ningún `catch` silencioso.
 
 ### R-03 — Docker endurecido
 
-**Estado:** implementado en repositorio (2026-12-30). `Dockerfile` usa usuario no root `app`
-(UID/GID 1654) con `/data` propio, instala `curl` para el healthcheck, fija SDK/ASP.NET por
-digest y publica con `--no-restore`. `docker-compose.yml` declara `app` + `postgres` + `caddy`
-(redes `edge`/`backend`, Postgres sin puerto público, Caddy 80/443), imágenes por digest,
-`restart: unless-stopped`, límites de CPU/memoria y logs `json-file` rotados; `Caddyfile`
-hace de proxy TLS. El compose usa `PORT=8080` (sin `ASPNETCORE_URLS`) y `Program.cs` respeta
-`ASPNETCORE_URLS` si existe o, si no, escucha en `0.0.0.0:{PORT}`. Documentación en
-`DOCS/despliegue.md` §3-4. Pendiente validar el arranque real con Docker en el VPS de R-04 y
-medir el tamaño de la imagen final (< 300 MB).
-
 **Pasos.**
 1. `USER app` no root con propietario de `/data`.
 2. Unificar en `/data` (elimina la incoherencia `/var/data` del Dockerfile y `/data` del

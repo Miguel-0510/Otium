@@ -4,14 +4,6 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 
 ## [No publicado] - 2026-12-30
 
-### R-03 — Docker endurecido
-- `Dockerfile`: usuario no root `app` (UID/GID 1654) con `/data` propio, `curl` instalado para el healthcheck, SDK y runtime ASP.NET fijados por digest, publish con `--no-restore` y variables coherentes con el csproj.
-- `docker-compose.yml`: servicios `app`, `postgres` y `caddy`; `app` sin puerto publicado, Postgres en red `backend` interna, Caddy en 80/443, imágenes por digest, `restart: unless-stopped`, límites de CPU/memoria y logs `json-file` rotados (10 MB × 5).
-- `Caddyfile` con proxy TLS/WebSocket hacia `app:8080`; el compose usa `PORT=8080` y `Program.cs` respeta `ASPNETCORE_URLS` si existe o, si no, escucha en `0.0.0.0:{PORT}`.
-- `app` monta `${OTIUM_DATA_DIR:-/srv/otium/data}` en `/data`; el script de respaldo ajusta el estado a permisos legibles por `app`.
-- Nuevos `.env.example` y `.dockerignore` ampliado (excluye `.env*`, `ops/`, `DOCS/`, capturas y tests).
-- Documentación actualizada en `DOCS/despliegue.md`, `DOCS/respaldos.md`, `DOCS/hallazgos.md` (F-06 cerrado), `ROADMAP.md` y `AGENTS.md`.
-
 ### R-02 — Respaldos y restauración verificada
 - `BackupService` pasa a *wrapper* del estado del último respaldo: elimina `File.Copy`, la retención de 5 archivos y los `catch` silenciosos; lee `Respaldos:RutaEstado` y caduca a las 48 h.
 - `/health` devuelve JSON con `db` y `respaldo` (`SaludRespaldoCheck`); si el respaldo falta, es inválido o supera 48 h responde `503`.
