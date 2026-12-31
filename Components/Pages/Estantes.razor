@@ -68,87 +68,75 @@
         <p class="resumen">@Resumen()</p>
     </section>
 
-    @if (seleccionado is not null && !libroAbierto)
-    {
-        <section class="ficha">
-            <FichaDetalleLibro Libro="@seleccionado" UsuarioId="@usuarioId" />
+    <section class="ficha">
+        <FichaDetalleLibro Libro="@seleccionado" UsuarioId="@usuarioId" />
 
-            @if (seleccionado is LibroDTO libro)
+        @if (seleccionado is LibroDTO libro)
+        {
+            <h3>Estante</h3>
+            <div class="pestanas">
+                @foreach (var e in Enum.GetValues<Estante>())
+                {
+                    <button class="pestana pequena @(libro.Estante == e ? "activa" : "")"
+                            @onclick="() => CambiarEstante(e)">
+                        @Nombre(e)
+                    </button>
+                }
+            </div>
+
+            <h3>Tu puntuación</h3>
+            <div class="estrellas">
+                @for (var i = 1; i <= 5; i++)
+                {
+                    var valor = i;
+                    <button class="estrella @(valor <= libro.Puntuacion ? "encendida" : "")"
+                            aria-label="Puntuar con @valor"
+                            @onclick="() => Puntuar(valor)">★</button>
+                }
+            </div>
+        }
+
+        @if (seleccionado is LibroDTO libroActual)
+        {
+            <div class="acciones-rapidas" role="group" aria-label="Acciones rápidas de lectura">
+                <button type="button" class="boton secundario sm" @onclick="AbrirTravesia">
+                    <Icono Nombre="paginas" />
+                    Registrar páginas
+                </button>
+                <button type="button" class="boton secundario sm" @onclick="AbrirResena">
+                    <Icono Nombre="resena" />
+                    Escribir reseña
+                </button>
+                <button type="button" class="boton secundario sm" @onclick="() => AbrirGlosarioDrawer(libroActual.Titulo)">
+                    <Icono Nombre="glosario" />
+                    Buscar palabra
+                </button>
+            </div>
+
+            <EditorResena @ref="editorResena"
+                          Libro="@seleccionado"
+                          UsuarioId="@usuarioId"
+                          Entradas="entradasLectura"
+                          OnGuardarReseña="OnGuardarReseña"
+                          OnAñadirTravesía="OnAñadirTravesía"
+                          OnQuitarTravesía="OnQuitarTravesía"
+                          PaginaTotalLibro="0" />
+
+            <h3>Quitar</h3>
+            @if (!confirmandoQuitar)
             {
-                <h3>Estante</h3>
-                <div class="pestanas">
-                    @foreach (var e in Enum.GetValues<Estante>())
-                    {
-                        <button class="pestana pequena @(libro.Estante == e ? "activa" : "")"
-                                @onclick="() => CambiarEstante(e)">
-                            @Nombre(e)
-                        </button>
-                    }
-                </div>
-
-                <h3>Tu puntuación</h3>
-                <div class="estrellas">
-                    @for (var i = 1; i <= 5; i++)
-                    {
-                        var valor = i;
-                        <button class="estrella @(valor <= libro.Puntuacion ? "encendida" : "")"
-                                aria-label="Puntuar con @valor"
-                                @onclick="() => Puntuar(valor)">★</button>
-                    }
+                <button class="boton secundario" @onclick="() => confirmandoQuitar = true">Quitar del diario</button>
+            }
+            else
+            {
+                <p class="error">¿Seguro que quieres quitar este libro? No se puede deshacer.</p>
+                <div class="acciones">
+                    <button class="boton peligro" @onclick="OnQuitarLibro">Sí, quitar</button>
+                    <button class="boton secundario" @onclick="() => confirmandoQuitar = false">Cancelar</button>
                 </div>
             }
-
-            @if (seleccionado is LibroDTO libroActual)
-            {
-                <div class="acciones-rapidas" role="group" aria-label="Acciones rápidas de lectura">
-                    <button type="button" class="boton secundario sm" @onclick="AbrirTravesia">
-                        <Icono Nombre="paginas" />
-                        Registrar páginas
-                    </button>
-                    <button type="button" class="boton secundario sm" @onclick="AbrirResena">
-                        <Icono Nombre="resena" />
-                        Escribir reseña
-                    </button>
-                    <button type="button" class="boton secundario sm" @onclick="() => AbrirGlosarioDrawer(libroActual.Titulo)">
-                        <Icono Nombre="glosario" />
-                        Buscar palabra
-                    </button>
-                    <button type="button" class="boton primario sm" @onclick="AbrirLibro">
-                        <Icono Nombre="libro-abierto" />
-                        Abrir libro
-                    </button>
-                </div>
-
-                <EditorResena @ref="editorResena"
-                              Libro="@seleccionado"
-                              UsuarioId="@usuarioId"
-                              Entradas="entradasLectura"
-                              OnGuardarReseña="OnGuardarReseña"
-                              OnAñadirTravesía="OnAñadirTravesía"
-                              OnQuitarTravesía="OnQuitarTravesía"
-                              PaginaTotalLibro="0" />
-
-                <h3>Quitar</h3>
-                @if (!confirmandoQuitar)
-                {
-                    <button class="boton secundario" @onclick="() => confirmandoQuitar = true">Quitar del diario</button>
-                }
-                else
-                {
-                    <p class="error">¿Seguro que quieres quitar este libro? No se puede deshacer.</p>
-                    <div class="acciones">
-                        <button class="boton peligro" @onclick="OnQuitarLibro">Sí, quitar</button>
-                        <button class="boton secundario" @onclick="() => confirmandoQuitar = false">Cancelar</button>
-                    </div>
-                }
-            }
-        </section>
-    }
-
-    @if (libroAbierto && seleccionado is not null)
-    {
-        <LibroAbierto Libro="@seleccionado" UsuarioId="@usuarioId" OnCerrar="CerrarLibroAbierto" />
-    }
+        }
+    </section>
 
 </div>
 
@@ -164,7 +152,6 @@
     private LibroDTO? seleccionado;
     private bool confirmandoQuitar = false;
     private string vista = "lomos";
-    private bool libroAbierto = false;
 
     private bool mostrarFormulario;
     private string textoBusqueda = "";
@@ -214,19 +201,6 @@ private string? glosarioDrawerLibro;
     private async Task OnLibroSeleccionado(LibroDTO? libro)
     {
         await Elegir(libro);
-    }
-
-    private void CerrarLibroAbierto()
-    {
-        libroAbierto = false;
-    }
-
-    private async Task AbrirLibro()
-    {
-        if (seleccionado is not null)
-        {
-            libroAbierto = true;
-        }
     }
 
     private async Task OnGuardarLibro((string Titulo, string Autor, Estante Estante, string PortadaUrl, string IdExterno) datos)
