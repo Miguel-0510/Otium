@@ -218,34 +218,3 @@ li[data-swipe] { position: relative; overflow: hidden; }
    COLAPSO AL ELIMINAR (Glosario)
    ========================================================================== */
 li[data-fila] { position: relative; }
-
-/* ==========================================================================
-   ASTRO — Sol/Luna animado (Fase 5)
-   ========================================================================== */
-.astro {
-    width: 24px;
-    height: 24px;
-    transition: transform 1050ms cubic-bezier(.45, 0, .35, 1);
-}
-.astro-sombra,
-.astro-disco,
-.astro-rayos {
-    transition: transform 1050ms cubic-bezier(.45, 0, .35, 1), opacity 600ms ease;
-    transform-origin: 12px 12px;
-}
-/* tema claro: luna (la sombra muerde el disco, sin rayos) */
-.astro-rayos { opacity: 0; transform: rotate(-90deg) scale(.4); }
-/* tema oscuro: sol (la sombra se va, el disco encoge y salen los rayos) */
-[data-theme="dark"] .astro { transform: rotate(180deg); }
-[data-theme="dark"] .astro-sombra { transform: translate(12px, -12px); }
-[data-theme="dark"] .astro-disco { transform: scale(.55); }
-[data-theme="dark"] .astro-rayos { opacity: 1; transform: none; }
-/* El botón va en su propia capa, por encima de la tinta, y se ve animar en vivo */
-.boton-tema { view-transition-name: tema-toggle; }
-::view-transition-group(tema-toggle),
-::view-transition-new(tema-toggle) { animation: none; }
-::view-transition-old(tema-toggle) { display: none; }
-@media (prefers-reduced-motion: reduce) {
-    .astro, .astro * { transition: none !important; }
-}
-.boton-tema { transition: color 200ms ease 80ms; }
