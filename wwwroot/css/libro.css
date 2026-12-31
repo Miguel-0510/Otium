@@ -215,12 +215,6 @@
     cursor: pointer;
 }
 
-/* La travesía activa se renderiza dentro de la página (stacking context): oculta los adornos que quedarían por encima */
-.libro:has(.travesia-activa) .libro-cinta,
-.libro:has(.travesia-activa) .libro-cerrar {
-    display: none;
-}
-
 /* ---------- Maqueta 3D ---------- */
 .escena {
     --d: 1.62s;
