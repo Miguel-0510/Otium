@@ -15,14 +15,10 @@ public sealed class OtiumWebAppFactory : WebApplicationFactory<Program>
     private readonly string _rutaBaseDatos = Path.Combine(
         Path.GetTempPath(),
         $"otium-tests-{Guid.NewGuid():N}.db");
-    private readonly string _rutaEstadoRespaldo = Path.Combine(
-        Path.GetTempPath(),
-        $"otium-tests-respaldo-{Guid.NewGuid():N}.json");
 
     public OtiumWebAppFactory()
     {
         Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", $"DataSource={_rutaBaseDatos};Cache=Shared");
-        Environment.SetEnvironmentVariable("Respaldos__RutaEstado", _rutaEstadoRespaldo);
         Environment.SetEnvironmentVariable("Brevo__ApiKey", "xkeysib-pruebas");
         Environment.SetEnvironmentVariable("Brevo__SenderEmail", "pruebas@example.com");
         Environment.SetEnvironmentVariable("Brevo__SenderName", "Otium");
@@ -44,8 +40,6 @@ public sealed class OtiumWebAppFactory : WebApplicationFactory<Program>
 
     public FakeEmailSender Correos => Services.GetRequiredService<FakeEmailSender>();
 
-    public string RutaEstadoRespaldo => _rutaEstadoRespaldo;
-
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
@@ -57,13 +51,7 @@ public sealed class OtiumWebAppFactory : WebApplicationFactory<Program>
 
         SqliteConnection.ClearAllPools();
 
-        foreach (var ruta in new[]
-                 {
-                     _rutaBaseDatos,
-                     $"{_rutaBaseDatos}-wal",
-                     $"{_rutaBaseDatos}-shm",
-                     _rutaEstadoRespaldo
-                 })
+        foreach (var ruta in new[] { _rutaBaseDatos, $"{_rutaBaseDatos}-wal", $"{_rutaBaseDatos}-shm" })
         {
             if (File.Exists(ruta))
             {
