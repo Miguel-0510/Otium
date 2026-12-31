@@ -1,63 +1,28 @@
-x-app-entorno: &app-entorno
-  ASPNETCORE_ENVIRONMENT: Production
-  # Program.cs respeta ASPNETCORE_URLS si existe; aqui no se define y escucha en 0.0.0.0:PORT.
-  PORT: "8080"
-  ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-otium};Username=${POSTGRES_USER:-otium};Password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env};Pooling=true"
-  DataProtection__KeysPath: /data/keys
-  Seguridad__PermitirHttp: "false"
-  # La app no publica puerto al host: solo Caddy alcanza app:8080 por la red edge.
-  # Confia en la IP estatica de Caddy en la red edge (no se confia en cualquier proxy).
-  Proxy__KnownProxies__0: "172.30.0.2"
-  Sitio__UrlPublica: ${SITE_URL:-https://localhost}
-  Respaldos__RutaEstado: /data/ultimo-respaldo.json
-  Definiciones__ApiKey: ${DEFINICIONES_API_KEY:-}
-  Brevo__ApiKey: ${BREVO_API_KEY:-}
-  Sentry__Dsn: ${SENTRY_DSN:-}
-  # Las migraciones se aplican en el servicio migrate antes de arrancar la app.
-  BaseDatos__MigrarAlArrancar: "false"
-
-x-registro-json: &registro-json
-  driver: json-file
-  options:
-    max-size: "10m"
-    max-file: "5"
-
 services:
-  migrate:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: ${OTIUM_IMAGE:-otium-app}:${OTIUM_IMAGE_TAG:-local}
-    command: ["dotnet", "Otium.dll", "--migraciones"]
-    environment: *app-entorno
-    volumes:
-      - ${OTIUM_DATA_DIR:-/srv/otium/data}:/data
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - backend
-    restart: "no"
-    deploy:
-      resources:
-        limits:
-          cpus: "0.5"
-          memory: 512M
-    logging: *registro-json
-
   app:
     build:
       context: .
       dockerfile: Dockerfile
-    image: ${OTIUM_IMAGE:-otium-app}:${OTIUM_IMAGE_TAG:-local}
-    environment: *app-entorno
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # Program.cs respeta ASPNETCORE_URLS si existe; aqui no se define y escucha en 0.0.0.0:PORT.
+      PORT: "8080"
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-otium};Username=${POSTGRES_USER:-otium};Password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env};Pooling=true"
+      DataProtection__KeysPath: /data/keys
+      Seguridad__PermitirHttp: "false"
+      # La app no publica puerto al host: solo Caddy alcanza app:8080 por la red edge.
+      # Confia en la IP estatica de Caddy en la red edge (no se confia en cualquier proxy).
+      Proxy__KnownProxies__0: "172.30.0.2"
+      Sitio__UrlPublica: ${SITE_URL:-https://localhost}
+      Respaldos__RutaEstado: /data/ultimo-respaldo.json
+      Definiciones__ApiKey: ${DEFINICIONES_API_KEY:-}
+      Brevo__ApiKey: ${BREVO_API_KEY:-}
+      Sentry__Dsn: ${SENTRY_DSN:-}
     volumes:
       - ${OTIUM_DATA_DIR:-/srv/otium/data}:/data
     depends_on:
       postgres:
         condition: service_healthy
-      migrate:
-        condition: service_completed_successfully
     expose:
       - "8080"
     networks:
@@ -72,7 +37,11 @@ services:
         reservations:
           cpus: "0.5"
           memory: 512M
-    logging: *registro-json
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
       interval: 30s
@@ -99,7 +68,11 @@ services:
         reservations:
           cpus: "0.25"
           memory: 256M
-    logging: *registro-json
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
@@ -134,7 +107,11 @@ services:
         reservations:
           cpus: "0.1"
           memory: 64M
-    logging: *registro-json
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
 
 volumes:
   postgres_data:

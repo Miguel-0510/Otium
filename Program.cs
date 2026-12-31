@@ -19,21 +19,7 @@ using System.Net;
 using System.Text.Json;
 using System.Threading.RateLimiting;
 
-var exitCode = 0;
-if (MigracionesCli.EsInvocacion(args))
-{
-    using var cts = new CancellationTokenSource();
-    Console.CancelKeyPress += (_, evento) =>
-    {
-        evento.Cancel = true;
-        cts.Cancel();
-    };
-
-    exitCode = await MigracionesCli.EjecutarAsync(cts.Token);
-}
-else
-{
-    var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(args);
 
 // En Docker/PaaS se usa PORT (el compose y el HEALTHCHECK usan el mismo valor).
 // Si ASPNETCORE_URLS está definido (host con proxy en loopback), se respeta.
@@ -116,7 +102,6 @@ var cadenaConexion = ConfiguracionBaseDatos.ResolverCadena(
     builder.Configuration);
 
 var proveedorBaseDatos = builder.Services.AddBaseDeDatos(cadenaConexion, builder.Configuration);
-var migrarAlArrancar = builder.Configuration.GetValue("BaseDatos:MigrarAlArrancar", true);
 
 if (builder.Environment.IsDevelopment())
 {
@@ -436,20 +421,12 @@ using (var ambito = app.Services.CreateScope())
 app.UseForwardedHeaders();
 
 app.Logger.LogInformation(
-    "Iniciando base de datos con proveedor {Proveedor} (migrar al arrancar: {MigrarAlArrancar}, puerto {Puerto}, entorno {Entorno}).",
+    "Iniciando base de datos con proveedor {Proveedor} (puerto {Puerto}, entorno {Entorno}).",
     proveedorBaseDatos,
-    migrarAlArrancar,
     puerto,
     app.Environment.EnvironmentName);
 
-if (migrarAlArrancar)
-{
-    await BaseDatosInicializador.InicializarAsync(app.Services, proveedorBaseDatos, app.Logger);
-}
-else
-{
-    await BaseDatosInicializador.VerificarCompatibilidadAsync(app.Services, proveedorBaseDatos, app.Logger);
-}
+await BaseDatosInicializador.InicializarAsync(app.Services, proveedorBaseDatos, app.Logger);
 
 if (proteccionDatosEnBaseDatos)
 {
@@ -561,9 +538,6 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 });
 
 app.Run();
-} // else
-
-return exitCode;
 
 public partial class Program { }
 

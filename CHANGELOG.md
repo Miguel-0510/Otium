@@ -4,16 +4,6 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 
 ## [No publicado] - 2026-12-30
 
-### R-05 — CI/CD con staging y rollback
-- Un solo workflow `.github/workflows/ci.yml` (`permissions: contents: read`, `concurrency: cancel-in-progress`); `build.yml` y `deploy.yml` eliminados (F-09).
-- Job `calidad`: restore, build Release `-warnaserror`, test con cobertura (coverlet 70%), auditoría de paquetes; en PR y push a `main`.
-- Job `imagen`: Docker Buildx + GHCR (`ghcr.io/miguel-0510/otium`), tags `staging` (main), semver (tags `v*`) y sha; cache GHA; `packages: write`.
-- Job `release`: crea/actualiza GitHub Release en tags `v*` con el digest.
-- Código: `Program.cs` respeta `--migraciones` y `BaseDatos:MigrarAlArrancar`; nuevo `Services/MigracionesCli.cs` y `BaseDatosInicializador.VerificarCompatibilidadAsync`.
-- Compose: servicio `migrate` ejecuta `--migraciones` antes de `app` (depends_on `service_completed_successfully`); usa la misma imagen (`OTIUM_IMAGE:OTIUM_IMAGE_TAG`).
-- `.env.example` incluye `OTIUM_IMAGE` y `OTIUM_IMAGE_TAG`; rollback documentado: cambiar tag en `.env` y `compose up -d migrate app`.
-- Docs actualizadas (`DOCS/despliegue.md` §6, `ROADMAP.md`, `AGENTS.md`, `DOCS/hallazgos.md` F-09 [x]).
-
 ### R-04 — VPS y red (parcial, sin VPS todavía)
 - Nuevo `ops/host/preparar-vps.sh` (Debian 13, idempotente): UTC/NTP, `unattended-upgrades`, `fail2ban`, SSH por clave si hay `authorized_keys` y `ufw` con 22/tcp, 80/tcp, 443/tcp y 443/udp.
 - El compose deja de confiar en cualquier proxy: red `edge` con subred `172.30.0.0/24`, Caddy en `172.30.0.2` y `Proxy__KnownProxies__0=172.30.0.2`; se mantienen `Seguridad__PermitirHttp=false` y `Sitio__UrlPublica` por entorno.

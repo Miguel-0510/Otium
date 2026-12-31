@@ -224,40 +224,14 @@ aplicadas. Hay dos procedimientos:
 
 ## 6. CI/CD
 
-El flujo vive en `.github/workflows/ci.yml` (un solo workflow; F-09 resuelto).
-
 ```text
-PR           → restore, build (Release, warnings as errors), test, cobertura ≥70%, auditoría
-push main    → build imagen + push a GHCR (tag `staging` + semver + sha)
-push tag v*  → build imagen + push a GHCR (tags semver) + GitHub Release
+PR        → restore, build (Release, warnings as errors), test, auditoría de paquetes
+main      → build de imagen + push a registro + despliegue a staging
+tag       → despliegue a producción con aprobación manual
 ```
 
-Variables del compose para elegir imagen:
-
-```bash
-# .env en el host
-OTIUM_IMAGE=ghcr.io/miguel-0510/otium
-OTIUM_IMAGE_TAG=staging        # staging; en producción usar v1.2.3 o sha-abc123
-```
-
-Despliegue en el VPS (staging o producción):
-
-```bash
-cd /opt/otium
-docker compose pull
-docker compose up -d --build migrate app
-# El servicio migrate ejecuta `--migraciones` y debe terminar con éxito antes de app.
-```
-
-Rollback (producción):
-
-```bash
-# Cambiar la etiqueta en .env y recrear solo migrate + app
-OTIUM_IMAGE_TAG=v1.2.2   # versión anterior conocida buena
-docker compose up -d --build migrate app
-```
-
-- La base de datos **no** se revierte sola (por eso las migraciones destructivas van en dos pasos).
+- Rollback: imagen anterior etiquetada y `docker compose up -d` con la etiqueta previa; la base de
+  datos **no** se revierte sola (por eso las migraciones destructivas van en dos pasos).
 - Migración de datos con ventana de mantenimiento y aviso en `/soporte`.
 - Ningún despliegue toca `/data` ni el volumen de Postgres.
 

@@ -314,13 +314,6 @@ SignalR estable 30 min, `/health` accesible solo por HTTPS.
 
 ### R-05 — CI/CD con staging y rollback
 
-**Estado:** implementado en repositorio (2026-12-30). `.github/workflows/ci.yml` único con
-`permissions: contents: read`; `ci` en PR/main, `imagen` publica a GHCR (`staging` en main,
-semver en tags `v*`), `release` crea/actualiza GitHub Release; `build.yml` y `deploy.yml`
-eliminados (F-09). Código: `Program.cs` respeta `--migraciones` y `BaseDatos:MigrarAlArrancar`;
-compose incluye servicio `migrate` que se ejecuta antes de `app` y usa la misma imagen. Pendiente
-validar el ciclo real contra GHCR, PostgreSQL y el VPS en R-04.
-
 **Pasos.**
 1. Un único workflow `ci.yml` (eliminar `build.yml`; F-09) con `permissions: contents: read`.
 2. Build + test + auditoría de paquetes en cada PR.

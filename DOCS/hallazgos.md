@@ -47,7 +47,7 @@ Esfuerzo: **S** < 2 h · **M** 2–6 h · **L** 1–2 días · **XL** +2 días o
 | F-06 | Docker incoherente: root sin `USER`, `/var/data` vs `/data` del compose, healthcheck con `curl`, imágenes sin digest | P1 | M | [x] |
 | F-07 | `CircuitBreaker` no thread-safe e instanciado por cliente (no pasa por DI) | P2 | S | [x] |
 | F-08 | CSP laxa (`'unsafe-inline'` en script/style, `ws:` siempre) y `AllowedHosts: "*"`; 429 sin página propia | P2 | M | [ ] |
-| F-09 | Workflows duplicados: `build.yml` redundante con el mismo `name: CI`; trigger de release poco coherente en `deploy.yml` | P2 | S | [x] |
+| F-09 | Workflows duplicados: `build.yml` redundante con el mismo `name: CI`; trigger de release poco coherente en `deploy.yml` | P2 | S | [ ] |
 | F-10 | Fugas de información interna en endpoints de Identity (IDs en errores) — legacy P2-13 | P2 | S | [ ] |
 | F-11 | Texto en inglés en el shell: `ReconnectModal` y pantallas de 2FA/passkeys — legacy P2-11 | P2 | M | [ ] |
 | F-12 | Duplicaciones de código: mapeo `LibroActualizarDTO` ×3 y `Nombre(Estante)` ×3 | P2 | S | [ ] |
@@ -278,18 +278,9 @@ explicado; sin `ws:` en producción.
 
 ---
 
-### F-09 - Workflows de GitHub duplicados o incoherentes
+### F-09 — Workflows de GitHub duplicados o incoherentes
 
-**Estado:** [x] Resuelto por R-05 (2026-12-30) · **Esfuerzo:** S · **Lugar:** `.github/workflows/ci.yml`
-
-**Resolución (R-05):** `.github/workflows/ci.yml` es ahora el único workflow. Incluye:
-- Job `calidad`: restore, build Release con warnings as errors, test con cobertura ≥70%,
-  auditoría de paquetes; corre en PR y push a `main`.
-- Job `imagen`: usa Docker Buildx, publica a GHCR (`ghcr.io/miguel-0510/otium`) con tags
-  `staging` (en main), semver (en tags `v*`) y sha; cache GHA; `permissions: packages: write`.
-- Job `release`: crea/actualiza GitHub Release en tags `v*` con el digest de la imagen.
-- `build.yml` y `deploy.yml` eliminados. `ci.yml` tiene `permissions: contents: read` y
-  `concurrency` con `cancel-in-progress`.
+**Estado:** [ ] Pendiente · **Esfuerzo:** S · **Lugar:** `.github/workflows/{ci,build,deploy}.yml`
 
 **Problema:**
 1. `ci.yml` y `build.yml` tienen el mismo `name: CI`; `build.yml` es un subconjunto
@@ -297,6 +288,12 @@ explicado; sin `ws:` en producción.
 2. `deploy.yml`: el trigger es `push` a `main` + `workflow_dispatch`, pero el paso de
    release solo se dispara para `refs/tags/`, que no ocurre en el trigger declarado.
 3. `build.yml` no limita `permissions`.
+
+**Pasos:**
+1. Eliminar `build.yml` (todo su contenido está en `ci.yml`).
+2. En `deploy.yml`, añadir el trigger `push: tags: ['v*']` o convertirlo en
+   `workflow_dispatch` manual con parámetro de tag.
+3. Añadir `permissions: contents: read` faltante.
 
 **Criterio de aceptación:** un solo workflow de CI; release solo en tags reales;
 permisos mínimos.
