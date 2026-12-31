@@ -1,5 +1,4 @@
 # Caddy delante de la app (Blazor Server necesita WebSocket; reverse_proxy lo soporta).
-# reverse_proxy reenvia Range y cabeceras X-Forwarded-* sin configuracion extra.
 # SITE_ADDRESS=localhost usa CA interna; con un dominio real obtiene TLS de Let's Encrypt.
 {$SITE_ADDRESS:localhost} {
     encode zstd gzip
