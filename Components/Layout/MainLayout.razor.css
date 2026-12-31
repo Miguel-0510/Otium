@@ -1,4 +1,4 @@
-.saltar-contenido {
+﻿.saltar-contenido {
     position: fixed;
     top: 8px;
     left: 8px;
@@ -643,33 +643,4 @@
     right: 0.75rem;
     padding: 0 4px;
     cursor: pointer;
-}
-
-/* ---------- Iconos pegados: sin huecos entre ellos ---------- */
-.menu-principal {
-    gap: 0;
-    margin-right: 6px;
-}
-
-/* cada botón ocupa 80x64 (la misma separación visual de antes) */
-.menu-principal ::deep .enlace-nav,
-.menu-principal ::deep .menu-usuario-resumen {
-    width: 80px;
-    height: 64px;
-    margin: -10px 0;
-}
-
-.menu-principal ::deep .enlace-nav-subtitulo {
-    top: 48px;
-}
-
-@media (max-width: 900px) and (min-width: 700px) {
-    .menu-principal {
-        gap: 0;
-    }
-
-    .menu-principal ::deep .enlace-nav,
-    .menu-principal ::deep .menu-usuario-resumen {
-        width: 62px;
-    }
 }
